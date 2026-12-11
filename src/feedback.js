@@ -1,8 +1,10 @@
 export const FEEDBACK_KEY = 'qarifind-match-feedback-v1';
 const LIMIT = 250;
 
-export function saveMatchFeedback(storage, match, verdict) {
-  if (verdict !== 'correct' && verdict !== 'incorrect') return false;
+export function saveMatchFeedback(storage, match, verdict, actualReciterName = '') {
+  if (!['correct', 'incorrect', 'no-match'].includes(verdict)) return false;
+  const name = actualReciterName.trim();
+  if (name.length > 120 || (verdict === 'no-match' && !name)) return false;
   try {
     let previous;
     try { previous = JSON.parse(storage.getItem(FEEDBACK_KEY)); }
@@ -13,6 +15,7 @@ export function saveMatchFeedback(storage, match, verdict) {
       reciterId: match.reciterId,
       reciterName: match.reciterName,
       verdict,
+      ...(name && verdict !== 'correct' ? {actualReciterName: name} : {}),
       ratedAt: new Date().toISOString()
     };
     storage.setItem(FEEDBACK_KEY, JSON.stringify([

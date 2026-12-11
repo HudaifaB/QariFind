@@ -4,41 +4,70 @@ import {decode, identify} from './model.js';
 
 const $ = id => document.getElementById(id);
 const record = $('record'), file = $('file'), progress = $('progress'), results = $('results');
-let recorder, stream, interval, endTimer, mode = 'idle', currentMatch;
+let recorder, stream, interval, endTimer, mode = 'idle', currentOutcome, currentVerdict;
 const feedback = $('match-feedback');
 const feedbackStatus = $('feedback-status');
+const correctionForm = $('reciter-correction');
+const actualReciter = $('actual-reciter');
 const voteButtons = {
   correct: $('feedback-correct'),
   incorrect: $('feedback-incorrect')
 };
 
-function resetFeedback(match) {
-  currentMatch = match ? {
+function resetFeedback(outcome) {
+  currentOutcome = outcome ? {
     matchId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
-    reciterId: match.id,
-    reciterName: match.name
+    reciterId: outcome.match?.id ?? null,
+    reciterName: outcome.match?.name ?? null
   } : null;
-  feedback.hidden = !currentMatch;
+  const hasMatch = Boolean(outcome?.match);
+  currentVerdict = currentOutcome && !hasMatch ? 'no-match' : null;
+  feedback.hidden = !currentOutcome;
+  $('feedback-question').hidden = !hasMatch;
+  $('feedback-actions').hidden = !hasMatch;
+  correctionForm.hidden = currentVerdict !== 'no-match';
+  actualReciter.value = '';
   feedbackStatus.textContent = '';
   for (const button of Object.values(voteButtons)) button.setAttribute('aria-pressed', 'false');
 }
 
+function persistFeedback(verdict, name) {
+  let saved = false;
+  try { saved = saveMatchFeedback(window.localStorage, currentOutcome, verdict, name); }
+  catch { /* Access to localStorage can itself be blocked. */ }
+  return saved;
+}
+
 for (const [verdict, button] of Object.entries(voteButtons)) {
   button.addEventListener('click', () => {
-    if (!currentMatch || results.hidden) return;
-    let saved = false;
-    try { saved = saveMatchFeedback(window.localStorage, currentMatch, verdict); }
-    catch { /* The browser can block access to localStorage itself. */ }
-    if (saved) {
-      for (const [choice, option] of Object.entries(voteButtons)) {
-        option.setAttribute('aria-pressed', String(choice === verdict));
-      }
+    if (!currentOutcome || results.hidden || $('feedback-actions').hidden || currentVerdict === verdict) return;
+    if (!persistFeedback(verdict)) {
+      feedbackStatus.textContent = 'Could not save feedback. Browser storage may be unavailable.';
+      return;
     }
-    feedbackStatus.textContent = saved
-      ? 'Saved on this device. You can change your answer.'
-      : 'Could not save feedback. Browser storage may be unavailable.';
+    currentVerdict = verdict;
+    actualReciter.value = '';
+    correctionForm.hidden = verdict !== 'incorrect';
+    for (const [choice, option] of Object.entries(voteButtons)) {
+      option.setAttribute('aria-pressed', String(choice === verdict));
+    }
+    feedbackStatus.textContent = 'Feedback saved on this device.';
   });
 }
+
+correctionForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!currentOutcome || results.hidden || correctionForm.hidden) return;
+  const name = actualReciter.value.trim();
+  if (!name) {
+    feedbackStatus.textContent = 'Enter the reciter’s name first.';
+    actualReciter.focus();
+    return;
+  }
+  feedbackStatus.textContent = persistFeedback(currentVerdict, name)
+    ? 'Reciter name saved on this device.'
+    : 'Could not save the name. Browser storage may be unavailable.';
+});
 
 function state(message, detail, fraction) {
   $('status').textContent = message;
@@ -61,8 +90,8 @@ function cleanCapture() {
   stream = null;
   recorder = null;
 }
-function showResult(label, title, note, arabic = '', match = null) {
-  resetFeedback(match);
+function showResult(label, title, note, arabic = '', outcome = null) {
+  resetFeedback(outcome);
   $('result-label').textContent = label;
   $('result-title').textContent = title;
   $('result-ar').textContent = arabic;
@@ -79,9 +108,9 @@ async function analyze(blob) {
   try {
     const result = await identify(await decode(blob), state);
     if (result.accepted) {
-      showResult('BEST MATCH',result.first.name,'This matches a voice in the reference library. It’s an estimate, not a verified identification.',result.first.arabic,result.first);
+      showResult('BEST MATCH',result.first.name,'This matches a voice in the reference library. It’s an estimate, not a verified identification.',result.first.arabic,{match:result.first});
     } else {
-      showResult('TRY ANOTHER CLIP','No confident match',result.reason || 'The voice may not be in the library, or the clip may be noisy. Try a clearer passage.');
+      showResult('TRY ANOTHER CLIP','No confident match',result.reason || 'The voice may not be in the library, or the clip may be noisy. Try a clearer passage.', '', {});
     }
     state('Ready to listen again', 'Play another clip or choose one below.');
   } catch (error) {

@@ -21,7 +21,7 @@ npm run preview
 
 Deploy `dist/` on an HTTPS static host. For a real phone, use an HTTPS preview or deploy; a plain LAN IP cannot normally use the microphone. The file-picker is a fallback if permission is denied. Optional: set `VITE_MODEL_ROOT` to a directory or compatible HTTPS mirror containing the exact three pinned model assets. Do not add recitation recordings or model files to Git.
 
-After a match, select **Correct** or **Incorrect**. You can change your vote while the result is on screen. The 250 most recent ratings stay in this browser, along with the predicted reciter and the rating time. No audio or voiceprints are stored with the rating, and no ratings are sent to a server or used to retrain the model. Clearing site data removes them. No-match and error results can’t be rated.
+After a match, select **Correct** or **Incorrect**. If the match was incorrect or there was no confident match, **Who was it?** lets you optionally save the actual reciter’s name. You can correct the name while the result is on screen. The 250 most recent entries stay in this browser, along with the predicted reciter (if any), your correction (if provided), and the rating time. No audio or voiceprints are stored with the feedback, and it is not sent to a server or used to update the model. Clearing site data removes it. Search errors don’t show feedback controls.
 
 ## How it works
 

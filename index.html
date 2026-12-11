@@ -39,10 +39,17 @@
         <p id="result-note"></p>
         <div id="match-feedback" hidden>
           <p id="feedback-question">Was this the right reciter?</p>
-          <div class="feedback-actions" role="group" aria-labelledby="feedback-question">
+          <div id="feedback-actions" class="feedback-actions" role="group" aria-labelledby="feedback-question">
             <button type="button" id="feedback-correct" aria-pressed="false">Correct</button>
             <button type="button" id="feedback-incorrect" aria-pressed="false">Incorrect</button>
           </div>
+          <form id="reciter-correction" hidden>
+            <label for="actual-reciter">Who was it?</label>
+            <div class="correction-actions">
+              <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
+              <button type="submit">Save name</button>
+            </div>
+          </form>
           <p id="feedback-status" role="status"></p>
         </div>
       </section>

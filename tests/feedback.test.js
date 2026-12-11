@@ -38,3 +38,29 @@ test('reports unavailable storage and recovers from malformed saved data', () =>
   assert.equal(saveMatchFeedback(storage, match, 'correct'), true);
   assert.equal(saveMatchFeedback(undefined, match, 'correct'), false);
 });
+
+test('attaches a corrected name to the same wrong match and clears it on a correct vote', () => {
+  const storage = memoryStorage();
+  assert.equal(saveMatchFeedback(storage, match, 'incorrect'), true);
+  assert.equal(saveMatchFeedback(storage, match, 'incorrect', '  محمد اللحيدان  '), true);
+  let ratings = JSON.parse(storage.getItem(FEEDBACK_KEY));
+  assert.equal(ratings.length, 1);
+  assert.equal(ratings[0].actualReciterName, 'محمد اللحيدان');
+  assert.equal(ratings[0].reciterName, 'Reciter A');
+  assert.equal(saveMatchFeedback(storage, match, 'correct'), true);
+  ratings = JSON.parse(storage.getItem(FEEDBACK_KEY));
+  assert.equal(ratings.length, 1);
+  assert.equal(ratings[0].actualReciterName, undefined);
+});
+
+test('requires a name for unmatched clips and saves them without a prediction', () => {
+  const storage = memoryStorage();
+  const unmatched = {matchId: 'second', reciterId: null, reciterName: null};
+  assert.equal(saveMatchFeedback(storage, unmatched, 'no-match', '   '), false);
+  assert.equal(saveMatchFeedback(storage, unmatched, 'no-match', 'x'.repeat(121)), false);
+  assert.equal(saveMatchFeedback(storage, unmatched, 'no-match', 'Yasir Al-Dosari'), true);
+  const [entry] = JSON.parse(storage.getItem(FEEDBACK_KEY));
+  assert.equal(entry.reciterId, null);
+  assert.equal(entry.verdict, 'no-match');
+  assert.equal(entry.actualReciterName, 'Yasir Al-Dosari');
+});
