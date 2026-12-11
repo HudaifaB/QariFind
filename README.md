@@ -1,2 +1,43 @@
 # QariFind
-Mobile-first Qur’an reciter identification with on-device ONNX inference.
+
+Mobile-first Qur’an reciter identification prototype. Play a recitation near the microphone or choose a short audio file, and the browser compares the voice with an existing reciter reference library. No account, audio upload, or backend.
+
+## Run it
+
+Requires Node.js 22.12 or newer.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints. Play a recording from another phone or a speaker, tap the listening button, and let the 12-second capture finish. You can also choose a file (at least six seconds, at most 25 MB). Only the first 27 seconds are analyzed. The first analysis downloads about 85 MB of model data, which the browser caches if storage allows.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+Deploy `dist/` on an HTTPS static host. For a real phone, use an HTTPS preview or deploy; a plain LAN IP cannot normally use the microphone. The file-picker is a fallback if permission is denied. Optional: set `VITE_MODEL_ROOT` to a directory or compatible HTTPS mirror containing the exact three pinned model assets. Do not add recitation recordings or model files to Git.
+
+## How it works
+
+1. MediaRecorder captures a short microphone clip. Web Audio decodes and resamples it to 16 kHz, and QariFind averages the channels to mono.
+2. QariFind selects nonquiet six-second windows (three-second hop) and runs ECAPA-TDNN with ONNX Runtime Web's CPU/WASM backend.
+3. For each embedding, compute the unit vector, center it, project it using the gallery’s LDA transform, and compare it with gallery centroids by cosine similarity. Keep the best reference per reciter and average each reciter's score across windows.
+4. Reject a result below the similarity floor published by the gallery or when the runner-up is too close. These are prototype heuristics, not calibrated confidence percentages. There is **no hard check that the input is Qur’an**.
+
+There is no audio analytics or logging service. Mic tracks stop when capture ends, and audio and per-clip voiceprints are neither uploaded nor saved by the app. The model download itself is a normal outbound request. Voiceprints are intended for matching public recitation recordings, not for identity verification or identifying private speakers.
+
+## Model and source credits
+
+Uses [Khadija Yahya's Quraa voiceprint assets](https://huggingface.co/KhadijaYahya/quraa-models), pinned to `2a252388866d813acb7cc73e73f945caf62946d3`. The assets are marked Apache-2.0 and adapt [SpeechBrain’s ECAPA-TDNN speaker encoder](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb). [Quraa](https://github.com/Khadigayahya/quraa) is the upstream project and a similar demo; QariFind implements its own interface and matching flow using the published model format. The upstream gallery derives from MP3Quran and EveryAyah; this repo includes no recordings. Do not assume the model license grants rights to the source recordings.
+
+## Evaluation plan
+
+Use independent or permitted recordings **not used by the gallery**. Split by session/source, not random excerpts from the same file. Evaluate clean files and playback re-recorded on phones. Include reciters absent from the gallery, normal speech, silence, background noise, and multiple voices. On a validation set choose similarity and gap thresholds; then report known-speaker top-1 accuracy and rejection rate, false accepts on unknown audio, and phone latency on a held-out test set. A single successful clip checks the data path, not general accuracy.
+
+## Product direction
+
+Start with a browser prototype so it works as a portfolio demo on phones and desktops without installation. The use case is inherently mobile. A native mobile app becomes useful once recognition is measured and mobile browser memory, battery, or microphone behavior is a proven limitation. A dedicated desktop app is lower priority.

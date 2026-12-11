@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c19">
+  <meta name="description" content="Find the voice behind a Qur’an recitation. Listen or choose a clip.">
+  <title>QariFind | Find the voice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bce3aa'/%3E%3Cpath d='M8 13v6m4-11v16m4-19v22m4-19v16m4-11v6' stroke='%23101c19' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script type="module" src="/src/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./" aria-label="QariFind home"><span class="brand-icon" aria-hidden="true">◈</span> QariFind</a>
+      <span class="badge"><span aria-hidden="true"></span> On-device audio</span>
+    </header>
+    <main>
+      <p class="eyebrow">QUR’AN RECITER IDENTIFICATION</p>
+      <h1>Find the voice.</h1>
+      <p class="intro">Hear a recitation you recognize but can’t place? Play it nearby, and QariFind will look for a match.</p>
+      <section class="listen" aria-label="Identify a reciter">
+        <div class="dial">
+          <button id="record" type="button" aria-label="Start listening">
+            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M5 21v6m7-12v18m8-25v32m8-37v42m8-30v18m7-12v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="state" role="status" aria-live="polite">
+          <p id="status">Tap to listen</p>
+          <p id="detail">Play a clear clip from another device or speaker.</p>
+        </div>
+        <progress id="progress" hidden aria-label="Analysis progress"></progress>
+        <label class="file"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.webm"><span>Choose an audio clip</span></label>
+      </section>
+      <section id="results" hidden tabindex="-1" aria-labelledby="result-title">
+        <p class="eyebrow" id="result-label"></p>
+        <h2 id="result-title"></h2>
+        <p id="result-ar" dir="rtl" lang="ar"></p>
+        <p id="result-note"></p>
+      </section>
+    </main>
+    <footer><p>Your recording stays in this browser. The first search downloads the model (about 85 MB).</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits ↗</a></footer>
+  </div>
+</body>
+</html>
