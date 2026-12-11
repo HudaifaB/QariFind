@@ -1,9 +1,44 @@
 import './style.css';
+import {saveMatchFeedback} from './feedback.js';
 import {decode, identify} from './model.js';
 
 const $ = id => document.getElementById(id);
 const record = $('record'), file = $('file'), progress = $('progress'), results = $('results');
-let recorder, stream, interval, endTimer, mode = 'idle';
+let recorder, stream, interval, endTimer, mode = 'idle', currentMatch;
+const feedback = $('match-feedback');
+const feedbackStatus = $('feedback-status');
+const voteButtons = {
+  correct: $('feedback-correct'),
+  incorrect: $('feedback-incorrect')
+};
+
+function resetFeedback(match) {
+  currentMatch = match ? {
+    matchId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+    reciterId: match.id,
+    reciterName: match.name
+  } : null;
+  feedback.hidden = !currentMatch;
+  feedbackStatus.textContent = '';
+  for (const button of Object.values(voteButtons)) button.setAttribute('aria-pressed', 'false');
+}
+
+for (const [verdict, button] of Object.entries(voteButtons)) {
+  button.addEventListener('click', () => {
+    if (!currentMatch || results.hidden) return;
+    let saved = false;
+    try { saved = saveMatchFeedback(window.localStorage, currentMatch, verdict); }
+    catch { /* The browser can block access to localStorage itself. */ }
+    if (saved) {
+      for (const [choice, option] of Object.entries(voteButtons)) {
+        option.setAttribute('aria-pressed', String(choice === verdict));
+      }
+    }
+    feedbackStatus.textContent = saved
+      ? 'Saved on this device. You can change your answer.'
+      : 'Could not save feedback. Browser storage may be unavailable.';
+  });
+}
 
 function state(message, detail, fraction) {
   $('status').textContent = message;
@@ -26,7 +61,8 @@ function cleanCapture() {
   stream = null;
   recorder = null;
 }
-function showResult(label, title, note, arabic = '') {
+function showResult(label, title, note, arabic = '', match = null) {
+  resetFeedback(match);
   $('result-label').textContent = label;
   $('result-title').textContent = title;
   $('result-ar').textContent = arabic;
@@ -37,12 +73,13 @@ function showResult(label, title, note, arabic = '') {
 }
 async function analyze(blob) {
   results.hidden = true;
+  resetFeedback();
   active('busy');
   state('Reading the clip', 'Preparing the audio without uploading it.');
   try {
     const result = await identify(await decode(blob), state);
     if (result.accepted) {
-      showResult('BEST MATCH',result.first.name,'This matches a voice in the reference library. It’s an estimate, not a verified identification.',result.first.arabic);
+      showResult('BEST MATCH',result.first.name,'This matches a voice in the reference library. It’s an estimate, not a verified identification.',result.first.arabic,result.first);
     } else {
       showResult('TRY ANOTHER CLIP','No confident match',result.reason || 'The voice may not be in the library, or the clip may be noisy. Try a clearer passage.');
     }
@@ -59,6 +96,7 @@ async function analyze(blob) {
 async function listen() {
   const seconds = 12;
   results.hidden = true;
+  resetFeedback();
   active('busy');
   state('Checking microphone', 'Allow microphone access to start listening.');
   try {

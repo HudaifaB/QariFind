@@ -21,6 +21,8 @@ npm run preview
 
 Deploy `dist/` on an HTTPS static host. For a real phone, use an HTTPS preview or deploy; a plain LAN IP cannot normally use the microphone. The file-picker is a fallback if permission is denied. Optional: set `VITE_MODEL_ROOT` to a directory or compatible HTTPS mirror containing the exact three pinned model assets. Do not add recitation recordings or model files to Git.
 
+After a match, select **Correct** or **Incorrect**. You can change your vote while the result is on screen. The 250 most recent ratings stay in this browser, along with the predicted reciter and the rating time. No audio or voiceprints are stored with the rating, and no ratings are sent to a server or used to retrain the model. Clearing site data removes them. No-match and error results can’t be rated.
+
 ## How it works
 
 1. MediaRecorder captures a short microphone clip. Web Audio decodes and resamples it to 16 kHz, and QariFind averages the channels to mono.

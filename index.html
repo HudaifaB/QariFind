@@ -37,6 +37,14 @@
         <h2 id="result-title"></h2>
         <p id="result-ar" dir="rtl" lang="ar"></p>
         <p id="result-note"></p>
+        <div id="match-feedback" hidden>
+          <p id="feedback-question">Was this the right reciter?</p>
+          <div class="feedback-actions" role="group" aria-labelledby="feedback-question">
+            <button type="button" id="feedback-correct" aria-pressed="false">Correct</button>
+            <button type="button" id="feedback-incorrect" aria-pressed="false">Incorrect</button>
+          </div>
+          <p id="feedback-status" role="status"></p>
+        </div>
       </section>
     </main>
     <footer><p>Your recording stays in this browser. The first search downloads the model (about 85 MB).</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits ↗</a></footer>
