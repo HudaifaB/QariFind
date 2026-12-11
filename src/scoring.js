@@ -33,30 +33,72 @@ export function parseGallery(meta, bytes) {
   return {meta, center:floats.subarray(0, dim), projection:floats.subarray(dim, endProjection), centroids:floats.subarray(endProjection)};
 }
 
-export function rank(gallery, embeddings) {
-  const {meta, center, projection, centroids} = gallery;
-  const {dim, proj_k:k, n, people, person_index, names, names_en} = meta;
+export function projectEmbeddings(gallery, embeddings) {
+  const {meta: {dim, proj_k:k}, center, projection} = gallery;
   if (!embeddings.length) throw new Error('No voiceprints to compare.');
-  const scores = new Float64Array(people.length);
-  for (const embedding of embeddings) {
+  return embeddings.map(embedding => {
     if (embedding.length !== dim) throw new Error('Unexpected voiceprint size.');
     const unit = normalized(embedding);
     const reduced = new Float64Array(k);
     for (let j = 0; j < k; j++) {
       for (let d = 0; d < dim; d++) reduced[j] += (unit[d] - center[d]) * projection[d * k + j];
     }
-    const projected = normalized(reduced);
+    return normalized(reduced);
+  });
+}
+
+export function referenceFromProjections(projected) {
+  if (!projected.length) return null;
+  const average = new Float64Array(projected[0].length);
+  for (const vector of projected) {
+    for (let i = 0; i < average.length; i++) average[i] += vector[i] / projected.length;
+  }
+  if (Math.hypot(...average) < 0.001) return null;
+  return Array.from(normalized(average));
+}
+
+export function rankProjected(gallery, projected) {
+  const {meta: {proj_k:k, n, people, person_index, names, names_en}, centroids} = gallery;
+  const scores = new Float64Array(people.length);
+  for (const vector of projected) {
     const byPerson = new Float64Array(people.length).fill(-1);
     for (let i = 0; i < n; i++) {
       let dot = 0;
-      for (let j = 0; j < k; j++) dot += projected[j] * centroids[i * k + j];
+      for (let j = 0; j < k; j++) dot += vector[j] * centroids[i * k + j];
       const person = person_index[i];
       byPerson[person] = Math.max(byPerson[person], dot);
     }
-    for (let i = 0; i < scores.length; i++) scores[i] += byPerson[i] / embeddings.length;
+    for (let i = 0; i < scores.length; i++) scores[i] += byPerson[i] / projected.length;
   }
   return Array.from(scores, (score,i) => ({score,name:names_en[i] || names[i],arabic:names[i],id:people[i]}))
     .sort((a,b) => b.score - a.score);
+}
+
+export function rank(gallery, embeddings) {
+  return rankProjected(gallery, projectEmbeddings(gallery, embeddings));
+}
+
+export function rankRemembered(entries, projected) {
+  if (!projected.length) return [];
+  const dim = projected[0].length;
+  return entries.flatMap(({name, vectors}) => {
+    const compatible = vectors.filter(vector => vector.length === dim);
+    if (!compatible.length) return [];
+    const score = projected.reduce((sum, query) => sum + Math.max(...compatible.map(vector =>
+      query.reduce((dot, value, i) => dot + value * vector[i], 0)
+    )), 0) / projected.length;
+    return [{score, name, id:`local:${name}`, remembered:true}];
+  }).sort((a,b) => b.score - a.score);
+}
+
+export function chooseMatch(galleryResult, rememberedRanked, sameReciter, minLocalScore = 0.60) {
+  const local = decide(rememberedRanked, {minScore:minLocalScore, minGap:0.05});
+  if (!local.accepted) return galleryResult;
+  // Keep an already-confident gallery match unless the local result clearly wins.
+  if (galleryResult.accepted &&
+      (sameReciter(galleryResult.first.name, local.first.name) ||
+       local.first.score < galleryResult.first.score + 0.05)) return galleryResult;
+  return local;
 }
 
 // Conservative MVP defaults; these are not calibrated probabilities.

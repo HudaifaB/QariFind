@@ -23,6 +23,11 @@ Deploy `dist/` on an HTTPS static host. For a real phone, use an HTTPS preview o
 
 After a match, select **Correct** or **Incorrect**. If the match was incorrect or there was no confident match, **Who was it?** lets you optionally save the actual reciter’s name. You can correct the name while the result is on screen. The 250 most recent entries stay in this browser, along with the predicted reciter (if any), your correction (if provided), and the rating time. No audio or voiceprints are stored with the feedback, and it is not sent to a server or used to update the model. Clearing site data removes it. Search errors don’t show feedback controls.
 
+### Remember a public reciter
+After an incorrect or no-match result, enter the reciter’s name and choose **Remember this reciter** instead of **Save name**. A usable clip is required; play a clear solo recitation for at least six seconds. Saving a name alone always remains a note. The remember button explicitly saves a derived voiceprint, not the recording. Existing notes don’t contain voiceprints; replay those clips to enroll.
+
+Before showing a result, later searches compare against both the built-in gallery and remembered voices. A remembered match has its own label and a conservative cutoff. These thresholds are not calibrated; test with a different recording of the same reciter before relying on a match. The app saves up to 30 reciters in this browser and keeps up to three recent references for each name. **Remembered reciters → Forget** removes a reciter’s voiceprints. Clearing site data also removes them. Nothing is uploaded, synced between devices, or used to retrain the model.
+
 ## How it works
 
 1. MediaRecorder captures a short microphone clip. Web Audio decodes and resamples it to 16 kHz, and QariFind averages the channels to mono.
@@ -30,7 +35,7 @@ After a match, select **Correct** or **Incorrect**. If the match was incorrect o
 3. For each embedding, compute the unit vector, center it, project it using the gallery’s LDA transform, and compare it with gallery centroids by cosine similarity. Keep the best reference per reciter and average each reciter's score across windows.
 4. Reject a result below the similarity floor published by the gallery or when the runner-up is too close. These are prototype heuristics, not calibrated confidence percentages. There is **no hard check that the input is Qur’an**.
 
-There is no audio analytics or logging service. Mic tracks stop when capture ends, and audio and per-clip voiceprints are neither uploaded nor saved by the app. The model download itself is a normal outbound request. Voiceprints are intended for matching public recitation recordings, not for identity verification or identifying private speakers.
+There is no audio analytics or logging service. Mic tracks stop when capture ends, and audio is neither uploaded nor saved by the app. Voiceprints are discarded after the result unless you explicitly remember a public reciter in this browser. The model download itself is a normal outbound request. Voiceprints are intended for matching public recitation recordings, not for identity verification or identifying private speakers.
 
 ## Model and source credits
 

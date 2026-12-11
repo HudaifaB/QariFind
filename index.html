@@ -49,10 +49,20 @@
               <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
               <button type="submit">Save name</button>
             </div>
+            <div id="enrollment" hidden>
+              <p id="enrollment-note">For public recitations only. This saves a voiceprint in this browser, not the recording.</p>
+              <button id="remember-reciter" type="submit" aria-describedby="enrollment-note">Remember this reciter</button>
+            </div>
           </form>
           <p id="feedback-status" role="status"></p>
         </div>
       </section>
+      <details id="remembered-reciters">
+        <summary>Remembered reciters <span id="remembered-count"></span></summary>
+        <p id="remembered-empty">No reciters remembered on this device.</p>
+        <ul id="remembered-list"></ul>
+        <p id="remembered-status" role="status"></p>
+      </details>
     </main>
     <footer><p>Your recording stays in this browser. The first search downloads the model (about 85 MB).</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits ↗</a></footer>
   </div>

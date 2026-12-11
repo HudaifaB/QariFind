@@ -17,3 +17,14 @@
 .correction-actions input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .correction-actions button { min-height: 44px; padding: 0 .9rem; border: 1px solid var(--green); border-radius: .65rem; background: var(--green); color: #17251b; font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; }
 .correction-actions button:hover { background: #d9f4cd; }
+
+#enrollment { margin-top: .65rem; }
+#enrollment-note, #remembered-empty, #remembered-status { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+#remembered-reciters { margin-top: 1rem; padding: .75rem 1rem; text-align: left; border: 1px solid var(--line); border-radius: .85rem; color: var(--ink); background: var(--panel); }
+#remembered-reciters summary { min-height: 44px; align-content: center; cursor: pointer; font-size: .9rem; }
+#remembered-count { color: var(--muted); }
+#remembered-list { margin: .25rem 0; padding-left: 0; list-style: none; }
+#remembered-list li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem 0; }
+#remembered-list span { overflow-wrap: anywhere; }
+#enrollment button, #remembered-list button { min-height: 44px; padding: 0 .7rem; border: 1px solid #527363; border-radius: .65rem; background: transparent; color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer; }
+#enrollment button:disabled { opacity: .5; cursor: default; }

@@ -1,7 +1,8 @@
 import * as ort from 'onnxruntime-web/wasm';
 import mjs from '../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
 import wasm from '../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
-import {RATE, WINDOW, selectWindows, parseGallery, rank, decide} from './scoring.js';
+import {RATE, WINDOW, selectWindows, parseGallery, projectEmbeddings, referenceFromProjections, rankProjected, rankRemembered, chooseMatch, decide} from './scoring.js';
+import {reciterKey} from './remembered.js';
 
 const MODEL_ROOT = (import.meta.env.VITE_MODEL_ROOT || 'https://huggingface.co/KhadijaYahya/quraa-models/resolve/2a252388866d813acb7cc73e73f945caf62946d3').replace(/\/$/, '');
 const CACHE = 'qarifind-model-v1';
@@ -71,7 +72,7 @@ export async function decode(blob) {
   } finally { await ctx.close().catch(() => {}); }
 }
 
-export async function identify(samples, update) {
+export async function identify(samples, update, remembered = []) {
   if (samples.length < WINDOW) return {reason:'Choose a clip with at least six seconds of recitation.'};
   const starts = selectWindows(samples);
   if (!starts.length) return {reason:'The clip was too quiet. Try a clearer recording closer to the speaker.'};
@@ -86,5 +87,10 @@ export async function identify(samples, update) {
     output.emb.dispose();
     wav.dispose();
   }
-  return decide(rank(gallery,vectors), {minScore: Number.isFinite(gallery.meta.threshold) ? gallery.meta.threshold : undefined});
+  const projected = projectEmbeddings(gallery, vectors);
+  const minScore = Number.isFinite(gallery.meta.threshold) ? gallery.meta.threshold : undefined;
+  const galleryResult = decide(rankProjected(gallery, projected), {minScore});
+  const result = chooseMatch(galleryResult, rankRemembered(remembered, projected),
+    (a,b) => reciterKey(a) === reciterKey(b), Math.max(0.60, minScore ?? 0));
+  return {...result, voiceReference: referenceFromProjections(projected)};
 }
