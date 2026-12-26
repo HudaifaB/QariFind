@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101c19">
+  <meta name="theme-color" content="#f4f1e7">
   <meta name="description" content="Find the voice behind a Qur’an recitation. Listen or choose a clip.">
   <title>QariFind | Find the voice</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bce3aa'/%3E%3Cpath d='M8 13v6m4-11v16m4-19v22m4-19v16m4-11v6' stroke='%23101c19' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -16,10 +16,11 @@
       <span class="badge"><span aria-hidden="true"></span> On-device audio</span>
     </header>
     <main>
-      <p class="eyebrow">QUR’AN RECITER IDENTIFICATION</p>
-      <h1>Find the voice.</h1>
-      <p class="intro">Hear a recitation you recognize but can’t place? Play it nearby, and QariFind will look for a match.</p>
+      <div class="opening"><p class="eyebrow">QUR’AN RECITER IDENTIFICATION</p>
+      <h1>Find the <em>voice.</em></h1>
+      <p class="intro">Heard a Qur’an recitation you’d like to find again? Play a clear excerpt and see who’s reciting.</p></div>
       <section class="listen" aria-label="Identify a reciter">
+        <div class="listening-label"><span aria-hidden="true">✳</span> Listening room</div>
         <div class="dial">
           <button id="record" type="button" aria-label="Start listening">
             <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M5 21v6m7-12v18m8-25v32m8-37v42m8-30v18m7-12v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
@@ -30,7 +31,7 @@
           <p id="detail">Play a clear clip from another device or speaker.</p>
         </div>
         <progress id="progress" hidden aria-label="Analysis progress"></progress>
-        <label class="file"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.webm"><span>Choose an audio clip</span></label>
+        <label class="file"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.webm"><span><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg> Choose an audio clip</span></label>
       </section>
       <section id="results" hidden tabindex="-1" aria-labelledby="result-title">
         <p class="eyebrow" id="result-label"></p>
@@ -64,7 +65,7 @@
         <p id="remembered-status" role="status"></p>
       </details>
     </main>
-    <footer><p>Your recording stays in this browser. The first search downloads the model (about 85 MB).</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits ↗</a></footer>
+    <footer><p>Your recording stays in this browser. The first search downloads the model (about 85 MB).</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></footer>
   </div>
 </body>
 </html>
