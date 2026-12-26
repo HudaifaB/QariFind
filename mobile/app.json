@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "QariFind",
+    "slug": "qarifind",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.hudaifab.qarifind",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.hudaifab.qarifind",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#1a3028"
+      }
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "react-native-audio-api",
+        {
+          "iosMicrophonePermission": "QariFind listens to a short recitation to identify its reciter.",
+          "iosBackgroundMode": false,
+          "androidPermissions": [
+            "android.permission.RECORD_AUDIO"
+          ],
+          "androidForegroundService": false
+        }
+      ],
+      "onnxruntime-react-native"
+    ],
+    "newArchEnabled": false,
+    "icon": "./assets/icon.png"
+  }
+}

@@ -2,6 +2,10 @@
 
 Mobile-first Qur’an reciter identification prototype. Play a recitation near the microphone or choose a short audio file, and the browser compares the voice with an existing reciter reference library. No account, audio upload, or backend.
 
+## Native iPhone and Android prototype
+
+The [mobile app](mobile/README.md) uses React Native/Expo, on-device ONNX inference, microphone/file input and locally remembered reciters. The iOS development build has been run on a physical iPhone 16 Pro. This is separate from the browser prototype below.
+
 ## Run it
 
 Requires Node.js 22.12 or newer.
@@ -47,4 +51,4 @@ Use independent or permitted recordings **not used by the gallery**. Split by se
 
 ## Product direction
 
-Start with a browser prototype so it works as a portfolio demo on phones and desktops without installation. The use case is inherently mobile. A native mobile app becomes useful once recognition is measured and mobile browser memory, battery, or microphone behavior is a proven limitation. A dedicated desktop app is lower priority.
+The browser app provides a no-install portfolio demo on phones and desktops. The native mobile prototype is available in `mobile/`; both need broader held-out recognition evaluation. A dedicated desktop app is a lower priority.
