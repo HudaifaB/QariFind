@@ -49,10 +49,12 @@
             <button type="button" id="feedback-incorrect" aria-pressed="false">Incorrect</button>
           </div>
           <form id="reciter-correction" hidden>
-            <label for="actual-reciter">Who was it?</label>
-            <div class="correction-actions">
-              <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
-              <button type="submit">Save name</button>
+            <div id="correction-name">
+              <label for="actual-reciter">Who was it?</label>
+              <div class="correction-actions">
+                <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
+                <button type="submit" id="save-name">Save name</button>
+              </div>
             </div>
             <div id="enrollment" hidden>
               <p id="enrollment-note">For public recitations only. This saves a voiceprint in this browser, not the recording.</p>

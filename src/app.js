@@ -22,11 +22,11 @@ function renderRemembered() {
   $('remembered-count').textContent = `(${entries.length})`;
   $('remembered-empty').hidden = entries.length > 0;
   rememberedList.replaceChildren();
-  for (const {name} of entries) {
+  for (const {name, vectors} of entries) {
     const item = document.createElement('li');
     const label = document.createElement('span');
     label.dir = 'auto';
-    label.textContent = name;
+    label.textContent = `${name} (${vectors.length} ${vectors.length === 1 ? 'sample' : 'samples'})`;
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Forget';
@@ -50,6 +50,19 @@ const voteButtons = {
   incorrect: $('feedback-incorrect')
 };
 
+function renderCorrection() {
+  const editable = currentVerdict === 'incorrect' || currentVerdict === 'no-match';
+  const hasSample = Boolean(currentOutcome?.voiceReference || rememberButton.disabled);
+  const supplemental = currentVerdict === 'correct' && hasSample;
+  correctionForm.hidden = !editable && !supplemental;
+  $('correction-name').hidden = !editable;
+  actualReciter.disabled = !editable;
+  $('save-name').disabled = !editable;
+  $('enrollment').hidden = !hasSample;
+  rememberButton.textContent = rememberButton.disabled ? 'Sample saved'
+    : supplemental ? 'Save another sample' : 'Remember this reciter';
+}
+
 function resetFeedback(outcome) {
   currentOutcome = outcome ? {
     matchId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
@@ -62,10 +75,9 @@ function resetFeedback(outcome) {
   feedback.hidden = !currentOutcome;
   $('feedback-question').hidden = !hasMatch;
   $('feedback-actions').hidden = !hasMatch;
-  correctionForm.hidden = currentVerdict !== 'no-match';
   actualReciter.value = '';
-  $('enrollment').hidden = !currentOutcome?.voiceReference;
   rememberButton.disabled = false;
+  renderCorrection();
   feedbackStatus.textContent = '';
   for (const button of Object.values(voteButtons)) button.setAttribute('aria-pressed', 'false');
 }
@@ -86,7 +98,7 @@ for (const [verdict, button] of Object.entries(voteButtons)) {
     }
     currentVerdict = verdict;
     actualReciter.value = '';
-    correctionForm.hidden = verdict !== 'incorrect';
+    renderCorrection();
     for (const [choice, option] of Object.entries(voteButtons)) {
       option.setAttribute('aria-pressed', String(choice === verdict));
     }
@@ -97,7 +109,7 @@ for (const [verdict, button] of Object.entries(voteButtons)) {
 correctionForm.addEventListener('submit', event => {
   event.preventDefault();
   if (!currentOutcome || results.hidden || correctionForm.hidden) return;
-  const name = actualReciter.value.trim();
+  const name = currentVerdict === 'correct' ? currentOutcome.reciterName : actualReciter.value.trim();
   if (!name) {
     feedbackStatus.textContent = 'Enter the reciter’s name first.';
     actualReciter.focus();
@@ -111,6 +123,7 @@ correctionForm.addEventListener('submit', event => {
       currentOutcome.voiceReference = null;
       rememberButton.disabled = true;
       renderRemembered();
+      renderCorrection();
     }
     feedbackStatus.textContent = status === 'saved'
       ? 'Reciter remembered. Future searches in this browser will check this voiceprint.'

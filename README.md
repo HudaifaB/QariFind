@@ -47,6 +47,7 @@ Open the local URL printed by Vite (normally **http://localhost:5173**). The bro
 1. Click the green **Listen** dial and allow microphone access. Play a clear, solo recitation on another device or speaker; keep it near the microphone. Let the 12-second recording finish, or tap the dial again to stop early.
 2. Alternatively, click **Choose an audio clip** and select a recording. Clips must be at least six seconds long and no larger than 25 MB. QariFind analyzes at most the first 27 seconds. MP3 and WAV are good starting formats; other supported formats depend on your browser.
 3. Wait for the voice comparison. If the app returns a possible match, choose **Correct** or **Incorrect**. If it cannot confidently identify the voice, try a cleaner passage.
+   - After confirming a correct match, choose **Save another sample** to add the voiceprint to that reciter's local references.
 4. After an incorrect or no-match result, enter the actual reciter's name under **Who was it?**
    - **Save name** records a feedback note only. It does not change the model or recognition gallery.
    - **Remember this reciter** enrolls a voiceprint when the clip is suitable for enrollment. Future searches in this browser check that voiceprint too. Save only public reciters whose names you know.
