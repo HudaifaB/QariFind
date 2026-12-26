@@ -37,6 +37,17 @@ npm ci
 npx expo run:android
 ```
 
+## Android tester APK
+
+From `mobile/`, sign in to your Expo account and run:
+
+```sh
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+The preview profile creates a signed, standalone APK through Expo's internal distribution service. Share the installation URL after the build succeeds. Testers may need to allow app installation from the browser they use to download the APK. They can run the app without Metro, but the first analysis needs internet access to download the model.
+
 ## Checks and device testing
 
 - `npm test`: scoring, remembered storage, feedback, PCM conversion.

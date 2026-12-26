@@ -1,0 +1,13 @@
+{
+  "name": "QariFind",
+  "short_name": "QariFind",
+  "description": "Find the voice behind a Qur’an recitation.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f4f1e7",
+  "background_color": "#f4f1e7",
+  "icons": [
+    {"src": "./icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"}
+  ]
+}

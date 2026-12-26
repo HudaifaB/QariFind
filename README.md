@@ -87,6 +87,8 @@ QariFind performs speaker/voice comparison, **not recording fingerprinting**. It
 
 ## Development and production build
 
+The public tester build is hosted at [QariFind on GitHub Pages](https://hudaifab.github.io/QariFind/). On iPhone, open it in Safari, tap Share, then Add to Home Screen. Allow microphone access when prompted, or choose a local audio clip. The first analysis requires internet access to download the model. Feedback and remembered reciters remain on the tester's device.
+
 From the repository root:
 
 ```sh
