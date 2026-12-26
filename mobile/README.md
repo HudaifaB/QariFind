@@ -48,7 +48,7 @@ npx eas-cli@latest build --platform android --profile preview
 
 The preview profile creates a signed, standalone APK through Expo's internal distribution service. Share the installation URL after the build succeeds. Testers may need to allow app installation from the browser they use to download the APK. They can run the app without Metro, but the first analysis needs internet access to download the model.
 
-`npm ci` applies a compatibility fix for Audio API 1.0.2's Android legacy architecture spec, which is missing the synchronous `getSystemVolume` declaration implemented by the native module.
+`npm ci` applies Android compatibility fixes for Audio API 1.0.2's legacy architecture spec (missing `getSystemVolume`) and ONNX Runtime React Native 1.24.3's packaging (duplicate `libreactnative.so`).
 
 ## Checks and device testing
 
