@@ -4,7 +4,7 @@
 
 ![QariFind desktop browser interface with microphone and audio-file controls](docs/screenshots/desktop-home.jpg)
 
-[Getting started](#getting-started) · [Features](#features) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting) · [Native mobile app](mobile/README.md)
+[Getting started](#getting-started) · [Features](#features) · [How it works](#recognition-pipeline) · [Troubleshooting](#troubleshooting) · [Native mobile app](mobile/README.md)
 
 ## Features
 
