@@ -15,7 +15,10 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#1a3028"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-dev-client",
@@ -33,6 +36,11 @@
       "onnxruntime-react-native"
     ],
     "newArchEnabled": false,
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "extra": {
+      "eas": {
+        "projectId": "edb8d666-070b-4229-9cc1-ecb332ed6f38"
+      }
+    }
   }
 }
