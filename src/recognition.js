@@ -1,3 +1,4 @@
+import {referenceDirectory} from '../mobile/src/reciter-directory.js';
 import {throwIfCancelled} from '../mobile/src/operation.js';
 import {modelUrl,openModelCache} from './model-cache.js';
 import {readModelResponse} from './model-assets.js';
@@ -94,10 +95,11 @@ export async function identify(samples, update, remembered = [], signal, base=lo
     await new Promise(resolve=>setTimeout(resolve,0));
   }
   throwIfCancelled(signal);
+  const references = referenceDirectory(gallery.meta);
   const projected = projectEmbeddings(gallery, vectors);
   const minScore = Number.isFinite(gallery.meta.threshold) ? gallery.meta.threshold : undefined;
   const galleryResult = decide(rankProjected(gallery, projected), {minScore});
-  const result = chooseMatch(galleryResult, rankRemembered(remembered, projected),
+  const result = chooseMatch(galleryResult, rankRemembered(remembered, projected, references),
     (a,b) => reciterKey(a) === reciterKey(b), Math.max(0.60, minScore ?? 0));
-  return {...result, voiceReference: referenceFromProjections(projected)};
+  return {...result, references, voiceReference: referenceFromProjections(projected)};
 }

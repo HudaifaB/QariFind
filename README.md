@@ -11,7 +11,7 @@
 - **Microphone recognition:** capture up to 12 seconds of a recitation playing nearby.
 - **Audio-file recognition:** analyze a short excerpt from a local recording.
 - **On-device inference:** compares voices using a pretrained ECAPA-TDNN speaker encoder and ONNX Runtime Web. No account, backend or audio upload.
-- **Match feedback:** mark a suggested reciter correct or incorrect, or record the correct name when a result is uncertain.
+- **Match feedback:** mark a suggested reciter correct or incorrect.
 - **Remember a reciter:** explicitly save a local voiceprint so later searches in the same browser can compare against it, in addition to the built-in gallery.
 - **Uncertainty handling:** weak or ambiguous results return **No confident match** rather than forcing a guess.
 - **Responsive interface:** works in a modern desktop or mobile browser. A separate [native iPhone and Android prototype](mobile/README.md) is also available in this repository.
@@ -48,9 +48,8 @@ Open the local URL printed by Vite (normally **http://localhost:5173**). The bro
 2. Alternatively, click **Choose an audio clip** and select a recording. Clips must be six seconds to five minutes long and no larger than 25 MB. QariFind analyzes at most the first 27 seconds. MP3 and WAV are good starting formats; other supported formats depend on your browser.
 3. Wait for the voice comparison. If the app returns a possible match, choose **Correct** or **Incorrect**. If it cannot confidently identify the voice, try a cleaner passage.
    - After confirming a correct match, choose **Save another sample** to add the voiceprint to that reciter's local references.
-4. After an incorrect or no-match result, enter the actual reciter's name under **Who was it?**
-   - **Save name only** records a feedback note only. It does not change the model or recognition gallery.
-   - **Remember this reciter** enrolls a voiceprint when the clip is suitable for enrollment. Future searches in this browser check that voiceprint too. Save only public reciters whose names you know.
+4. After an incorrect or no-match result, enter the actual reciter's name under **Reciter’s name (if known)**.
+   - **Remember this reciter** enrolls a voiceprint when the clip is suitable for enrollment. Similar names from the built-in and remembered libraries are offered as choices. Select an existing reciter to add the sample under their identity, or choose **Remember as a different reciter**. Future searches check the saved sample. Save only public reciters whose names you know.
 5. Open **Remembered reciters** to review your local gallery or use **Forget** to remove a reciter's saved voiceprints.
 
 ## Screenshots
@@ -119,13 +118,15 @@ Optional: create a local `.env` file with `VITE_MODEL_ROOT` pointing to a direct
 
 Audio is processed in the browser, not uploaded or stored by QariFind. Mic tracks stop when capture ends. The model download is a normal outbound request, and cached assets may be evicted by the browser.
 
-Feedback stores up to 250 recent entries with the predicted reciter (if any), rating, optional corrected name and time. Feedback alone contains no recordings or voiceprints and does not retrain the model. Explicit enrollment stores the reciter's name and a derived voiceprint locally, not the recording. The browser library supports up to 30 reciters with up to three recent references per name. Clearing site data removes saved information; nothing is synced between browsers, devices or the native app.
+Feedback stores up to 250 recent entries with the predicted reciter (if any), rating and time. Older entries may contain a corrected name. Feedback alone contains no recordings or voiceprints and does not retrain the model. Explicit enrollment stores the reciter's name, an optional built-in reciter ID, and a derived voiceprint locally, not the recording. The browser library supports up to 30 reciters with up to three recent references per reciter. Clearing site data removes saved information; nothing is synced between browsers, devices or the native app.
 
 This is an early prototype, not a tool for verifying anyone's identity. Similar voices, differing microphones/recording conditions, and unseen speakers can produce errors. To evaluate accuracy, use permitted, independent recordings not used by the gallery; split by recording session, include unknown reciters, speech, silence and background noise, and report top-1 accuracy, rejection/false-accept rates and phone latency on a held-out set. A single successful clip checks the data path, not general accuracy.
 
 ## Model and source credits
 
 QariFind uses [Khadija Yahya's Quraa voiceprint assets](https://huggingface.co/KhadijaYahya/quraa-models), pinned to `2a252388866d813acb7cc73e73f945caf62946d3`. The published assets are marked Apache-2.0 and adapt [SpeechBrain's ECAPA-TDNN speaker encoder](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb). [Quraa](https://github.com/Khadigayahya/quraa) is the upstream project and a similar demo; QariFind implements its own interface and matching flow using the published model format. The upstream gallery derives from MP3Quran and EveryAyah. No recordings are included in this repository; model licensing does not establish rights to those original recordings.
+
+Reference-library portraits with source and license credits are recorded in [mobile/assets/reciters/credits.json](mobile/assets/reciters/credits.json). If no sourced portrait is available, the built-in reciter has an initials avatar. User-added reciters have no avatar.
 
 ## Native mobile app
 

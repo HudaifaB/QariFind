@@ -83,15 +83,18 @@ export function rank(gallery, embeddings) {
   return rankProjected(gallery, projectEmbeddings(gallery, embeddings));
 }
 
-export function rankRemembered(entries, projected) {
+export function rankRemembered(entries, projected, references = []) {
   if (!projected.length) return [];
   const dim = projected[0].length;
-  return entries.flatMap(({name, vectors}) => {
+  const byId = new Map(references.map(reciter => [reciter.id,reciter]));
+  return entries.flatMap(({name, vectors, referenceId}) => {
     const compatible = vectors.filter(vector => vector.length === dim);
     if (!compatible.length) return [];
     const score = projected.reduce((sum, query) => sum + Math.max(...compatible.map(vector =>
       query.reduce((dot, value, i) => dot + value * vector[i], 0)
     )), 0) / projected.length;
+    const reference = byId.get(referenceId);
+    if (reference) return [{...reference,score,remembered:true}];
     return [{score, name, id:`local:${name}`, remembered:true}];
   }).sort((a,b) => b.score - a.score);
 }
@@ -101,7 +104,8 @@ export function chooseMatch(galleryResult, rememberedRanked, sameReciter, minLoc
   if (!local.accepted) return galleryResult;
   // Keep an already-confident gallery match unless the local result clearly wins.
   if (galleryResult.accepted &&
-      (sameReciter(galleryResult.first.name, local.first.name) ||
+      ((galleryResult.first.id && galleryResult.first.id === local.first.id) ||
+       (!local.first.id && sameReciter(galleryResult.first.name, local.first.name)) ||
        local.first.score < galleryResult.first.score + 0.05)) return galleryResult;
   return local;
 }

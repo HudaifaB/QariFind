@@ -1,3 +1,4 @@
+import {referenceDirectory} from './reciter-directory.js';
 import {throwIfCancelled} from './operation.js';
 import {Directory, File, Paths} from 'expo-file-system';
 import {createDownloadResumable} from 'expo-file-system/legacy';
@@ -110,9 +111,10 @@ export async function identify(samples,update,remembered=[],signal) {
     } finally {wav.dispose();}
   }
   throwIfCancelled(signal);
+  const references = referenceDirectory(gallery.meta);
   const projected = projectEmbeddings(gallery,vectors);
   const floor = Number.isFinite(gallery.meta.threshold) ? gallery.meta.threshold : undefined;
   const base = decide(rankProjected(gallery,projected),{minScore:floor});
-  const match = chooseMatch(base,rankRemembered(remembered,projected),(a,b) => reciterKey(a) === reciterKey(b),Math.max(.60,floor ?? 0));
-  return {...match,voiceReference:referenceFromProjections(projected)};
+  const match = chooseMatch(base,rankRemembered(remembered,projected,references),(a,b) => reciterKey(a) === reciterKey(b),Math.max(.60,floor ?? 0));
+  return {...match,references,voiceReference:referenceFromProjections(projected)};
 }

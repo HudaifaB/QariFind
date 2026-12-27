@@ -1,3 +1,5 @@
+import {reciterKey, rememberedKey} from './reciter-directory.js';
+export {reciterKey, rememberedKey};
 // Versioned with the pinned model and gallery projection. Bump this key if either changes.
 export const REMEMBERED_KEY = 'qarifind-reciter-references-v1';
 export const RECITER_LIMIT = 30;
@@ -13,11 +15,11 @@ export function inspectRemembered(storage) {
     const stored = JSON.parse(raw);
     if (!Array.isArray(stored)) return {status:'corrupt',entries:[]};
     const valid = stored.filter(entry => typeof entry?.name === 'string' && entry.name.trim() &&
-      entry.name.length <= 120 && Array.isArray(entry.vectors) &&
+      entry.name.length <= 120 && validReferenceId(entry.referenceId) && Array.isArray(entry.vectors) &&
       entry.vectors.length > 0 && entry.vectors.length <= REFERENCE_LIMIT &&
       entry.vectors.every(validVector));
     const entries = valid.slice(0, RECITER_LIMIT);
-    const uniqueNames = new Set(entries.map(entry => reciterKey(entry.name))).size === entries.length;
+    const uniqueNames = new Set(entries.map(rememberedKey)).size === entries.length;
     return {status:entries.length === stored.length && uniqueNames ? 'ready' : 'corrupt',entries};
   } catch {
     return {status:'corrupt',entries:[]};
@@ -40,25 +42,25 @@ function validVector(vector) {
     vector.every(Number.isFinite) && Math.abs(Math.hypot(...vector) - 1) < 0.001;
 }
 
-export function reciterKey(name) {
-  return name.trim().normalize('NFKC').replace(/\s+/g, ' ').toLowerCase();
+function validReferenceId(id) {
+  return id === undefined || (typeof id === 'string' && id.length > 0 && id.length <= 120 && !id.startsWith('local:'));
 }
 
-export function rememberReciter(storage, name, voiceReference) {
+export function rememberReciter(storage, name, voiceReference, referenceId) {
   name = name.trim();
-  if (!name || name.length > 120 || !validVector(voiceReference)) return 'invalid';
+  if (!name || name.length > 120 || !validVector(voiceReference) || !validReferenceId(referenceId)) return 'invalid';
   const {status,entries} = inspectRemembered(storage);
   if (status !== 'ready') return status;
-  const key = reciterKey(name);
+  const key = rememberedKey({name,referenceId});
   const matchesReference = entry => entry.vectors.some(vector =>
     vector.length === voiceReference.length && vector.every((value,index) => value === voiceReference[index]));
   const duplicates = entries.filter(matchesReference);
-  if (duplicates.some(entry => reciterKey(entry.name) !== key)) return 'conflict';
+  if (duplicates.some(entry => rememberedKey(entry) !== key)) return 'conflict';
   if (duplicates.length) return 'duplicate';
-  const entry = entries.find(item => reciterKey(item.name) === key);
+  const entry = entries.find(item => rememberedKey(item) === key);
   if (!entry && entries.length >= RECITER_LIMIT) return 'full';
   if (entry) entry.vectors = [...entry.vectors.slice(1 - REFERENCE_LIMIT), voiceReference];
-  else entries.push({name, vectors:[voiceReference]});
+  else entries.push({name, ...(referenceId ? {referenceId} : {}), vectors:[voiceReference]});
   try {
     storage.setItem(REMEMBERED_KEY, JSON.stringify(entries));
     return 'saved';
@@ -67,13 +69,13 @@ export function rememberReciter(storage, name, voiceReference) {
   }
 }
 
-export function forgetReciter(storage, name, expectedVectors) {
+export function forgetReciter(storage, name, expectedVectors, referenceId) {
   const {status,entries} = inspectRemembered(storage);
   if (status !== 'ready') return false;
-  const key = reciterKey(name);
-  const selected = entries.find(entry => reciterKey(entry.name) === key);
+  const key = rememberedKey({name,referenceId});
+  const selected = entries.find(entry => rememberedKey(entry) === key);
   if (expectedVectors && (!selected || JSON.stringify(selected.vectors) !== JSON.stringify(expectedVectors))) return false;
-  const remaining = entries.filter(entry => reciterKey(entry.name) !== key);
+  const remaining = entries.filter(entry => rememberedKey(entry) !== key);
   try {
     if (remaining.length) storage.setItem(REMEMBERED_KEY, JSON.stringify(remaining));
     else storage.removeItem(REMEMBERED_KEY);

@@ -26,5 +26,257 @@
     "license": "GODL-India",
     "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
     "source": "https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg"
+  },
+  "ea_husary": {
+    "file": "ea_husary.jpg",
+    "author": "Zubairkhan1",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Hussary.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hussary.jpg"
+  },
+  "ea_mansoori": {
+    "file": "ea_mansoori.jpg",
+    "author": "Mostafameraji",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%B9%DA%A9%D8%B3_%DA%A9%D8%B1%DB%8C%D9%85_%D9%85%D9%86%D8%B5%D9%88%D8%B1%DB%8C_%D9%82%D8%A7%D8%B1%DB%8C_%D8%A8%DB%8C%D9%86_%D8%A7%D9%84%D9%85%D9%84%D9%84%DB%8C.jpg"
+  },
+  "ea_minshawy": {
+    "file": "ea_minshawy.jpg",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Elminshwey.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Elminshwey.jpg"
+  },
+  "ea_mustafa_ismail": {
+    "file": "ea_mustafa_ismail.jpg",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mustafa_Ismail_(1).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mustafa_Ismail_(1).jpg"
+  },
+  "ea_parhizgar": {
+    "file": "ea_parhizgar.jpg",
+    "author": "Mostafameraji",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%B4%D9%87%D8%B1%DB%8C%D8%A7%D8%B1_%D9%BE%D8%B1%D9%87%DB%8C%D8%B2%DA%A9%D8%A7%D8%B1_04_(1).jpg"
+  },
+  "ea_banna": {
+    "file": "ea_banna.jpg",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:President_Sadat_welcomes_Sheikh_Mahmoud_Ali_al-Banna_at_a_religious_celebration_(cropped).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:President_Sadat_welcomes_Sheikh_Mahmoud_Ali_al-Banna_at_a_religious_celebration_(cropped).jpg"
+  },
+  "ea_jibreel": {
+    "file": "ea_jibreel.jpg",
+    "author": "Alhidaya Croydon",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Qari_Muhammad_Jebril,_Ramadan_2019.png"
+  },
+  "mp3q_16": {
+    "file": "mp3q_16.jpg",
+    "author": "Hamdaouiabde",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D9%84%D9%84%D9%82%D8%A7%D8%B1%D8%A6_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D8%B9%D9%8A%D9%88%D9%86_%D8%A7%D9%84%D9%83%D9%88%D8%B4%D9%8A.jpeg"
+  },
+  "mp3q_160": {
+    "file": "mp3q_160.jpg",
+    "author": "I3bdulghani",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kalbani.jpg"
+  },
+  "mp3q_203": {
+    "file": "mp3q_203.jpg",
+    "author": "Unknown author",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ahmad_Mohammad_Amer_in_International_Quran_Competition%27s_participants_Meeting_With_Ali_Khamenei_2013_010.jpg"
+  },
+  "mp3q_205": {
+    "file": "mp3q_205.jpg",
+    "author": "Lectures from Al-Masjid Al-Haram",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ahmad_Ali_al-Hudhaify_2.png"
+  },
+  "mp3q_217": {
+    "file": "mp3q_217.jpg",
+    "author": "محبين يحيى الزعبي",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bandar_Baleela.jpg"
+  },
+  "mp3q_231": {
+    "file": "mp3q_231.jpg",
+    "author": "Hazza Al Balushi official team",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hazza_Al_Balushi_portrait.jpg"
+  },
+  "mp3q_241": {
+    "file": "mp3q_241.jpg",
+    "author": "Unknown author",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Great_Rifat.jpg"
+  },
+  "mp3q_254": {
+    "file": "mp3q_254.jpg",
+    "author": "Abo.ibrahim0",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Photo_of_badr_al-turki_in_2023.jpg"
+  },
+  "mp3q_31": {
+    "file": "mp3q_31.jpg",
+    "author": "Sobi2203",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Saud_Shuraim_doing_the_Khutbah.png"
+  },
+  "mp3q_38": {
+    "file": "mp3q_38.jpg",
+    "author": "Sherzaad1",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%A7%D9%84%D9%85%D9%82%D8%B1%D8%A6_%D8%B4%D9%8A%D8%B1%D8%B2%D8%A7%D8%AF_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86_%D8%B7%D8%A7%D9%87%D8%B1_%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D9%86_%D8%A7%D9%84%D8%B9%D8%A7%D9%85_%D9%84%D9%85%D8%AC%D9%85%D8%B9_%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86_%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85_%D8%A8%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9.jpg"
+  },
+  "mp3q_41": {
+    "file": "mp3q_41.jpg",
+    "author": "Ayman dhū alghiná",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9_%D8%B5%D8%A7%D9%84%D8%AD_%D8%A2%D9%84_%D8%B7%D8%A7%D9%84%D8%A8.jpg"
+  },
+  "mp3q_43": {
+    "file": "mp3q_43.jpg",
+    "author": "Salah Al Budair",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Salah_Ibn_Mohammed_Al_Budair.jpg"
+  },
+  "mp3q_49": {
+    "file": "mp3q_49.jpg",
+    "author": "Unknown author",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdulbari_ath-Thubaity_delivering_sermon_at_Prophet%27s_Mosque_Medina.jpg"
+  },
+  "mp3q_5": {
+    "file": "mp3q_5.jpg",
+    "author": "أحمد زين",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ahmad_bin_Ali_Al-Ajmi.png"
+  },
+  "mp3q_51": {
+    "file": "mp3q_51.jpg",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_(3)_(cropped).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_(3)_(cropped).jpg"
+  },
+  "mp3q_55": {
+    "file": "mp3q_55.jpg",
+    "author": "Ayman dhū alghiná",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9_%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF.jpg"
+  },
+  "mp3q_58": {
+    "file": "mp3q_58.jpg",
+    "author": "ثورة صرمان 2025",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdullah_Al-Baijan.jpg"
+  },
+  "mp3q_59": {
+    "file": "mp3q_59.jpg",
+    "author": "Unknown author",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdullah_Al_Matroud.jpg"
+  },
+  "mp3q_6": {
+    "file": "mp3q_6.jpg",
+    "author": "aiman_titi",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Alhawashi.jpg"
+  },
+  "mp3q_62": {
+    "file": "mp3q_62.jpg",
+    "author": "الشيخ هيثم الدخين",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdullah_Al_Juhany_(Cropped).png"
+  },
+  "mp3q_67": {
+    "file": "mp3q_67.jpg",
+    "author": "IbrahimRuzi",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D8%AD%D8%B3%D9%86_%D8%A7%D9%84%D9%82%D8%A7%D8%B3%D9%85.jpg"
+  },
+  "mp3q_70": {
+    "file": "mp3q_70.jpg",
+    "author": "Radwanadeen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kanakery.tif"
+  },
+  "mp3q_74": {
+    "file": "mp3q_74.jpg",
+    "author": "Km.jahiruddin md. Babur",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Huthaify.jpg"
+  },
+  "mp3q_76": {
+    "file": "mp3q_76.jpg",
+    "author": "Engalali9",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%B9%D9%84%D9%8A_%D8%AC%D8%A7%D8%A8%D8%B1.png"
+  },
+  "mp3q_86": {
+    "file": "mp3q_86.jpg",
+    "author": "Ayman dhū alghiná",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9_%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D9%86%D8%A7%D8%B5%D8%B1_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D9%85%D9%8A.jpg"
+  },
+  "mp3q_9": {
+    "file": "mp3q_9.jpg",
+    "author": "NeinaaQari",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:DrAhmedNeinaa.jpg"
+  },
+  "mp3q_92": {
+    "file": "mp3q_92.jpg",
+    "author": "MAL MALDIVE",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari_(cropped).jpg"
+  },
+  "mp3q_96": {
+    "file": "mp3q_96.jpg",
+    "author": "Kouider bounama",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D9%8A%D8%AD%D9%8A%D9%89_%D8%AD%D9%88%D9%89.jpg"
+  },
+  "mp3q_221": {
+    "file": "mp3q_221.jpg",
+    "author": "Radi omar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Raad_Mohammad_Al_Kurdi.png"
   }
 }

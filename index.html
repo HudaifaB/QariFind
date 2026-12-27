@@ -79,12 +79,13 @@
               <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
             </div>
             <div class="save-options">
-              <div id="save-name-choice" class="save-choice">
-                <p id="save-name-note">Saves the name as feedback in this browser. It does not affect future matches.</p>
-                <button type="submit" id="save-name" aria-describedby="save-name-note">Save name only</button>
-              </div>
               <div id="enrollment" class="save-choice" hidden>
-                <p id="enrollment-note">Only the name and a voiceprint (a digital summary of the voice) are saved for future searches in this browser. Use public recitations only when you know the reciter’s name.</p>
+                <p id="enrollment-note">Your chosen reciter and a voiceprint (a digital summary of the voice) are saved for future searches in this browser. Use public recitations only when you know the reciter’s name.</p>
+                <div id="reciter-suggestions" class="reciter-suggestions" hidden>
+                  <p id="suggestion-title">Similar reciters</p>
+                  <p class="secondary-note">If the name refers to one of these reciters, save the sample under their existing name. You can also remember a different reciter.</p>
+                  <div id="suggestion-list" role="group" aria-labelledby="suggestion-title"></div>
+                </div>
                 <button id="remember-reciter" type="submit" aria-describedby="enrollment-note">Remember this reciter</button>
               </div>
             </div>

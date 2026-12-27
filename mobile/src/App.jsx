@@ -1,3 +1,4 @@
+import {similarReciters,referenceInitials} from './reciter-directory.js';
 import {throwIfCancelled} from './operation.js';
 import {createAccessibilityDelivery} from './accessibility-delivery.js';
 import {nameLanguage} from './name-language.js';
@@ -9,9 +10,10 @@ import {RECORD_SECONDS as SECONDS} from './audio-limits.js';
 import {identify,modelFilesAvailable,prepareModel} from './model.js';
 import {ModelSetupError} from './model-download.js';
 import {storage} from './device-storage.js';
-import {forgetReciter,inspectRemembered,readRemembered,rememberReciter,rememberedStorageMessage} from './remembered.js';
+import {forgetReciter,inspectRemembered,readRemembered,rememberReciter,rememberedStorageMessage,rememberedKey} from './remembered.js';
 import {saveMatchFeedback} from './feedback.js';
 import portraitCredits from '../assets/reciters/credits.json';
+import portraits from './portraits.js';
 
 const light={paper:'#f4f1e7',forest:'#1a3028',ink:'#223429',muted:'#536055',rule:'#cbcdbd',lime:'#cdeaa9',white:'#fffdf5',active:'#f4cbaa',onDark:'#c9d9c8',controlBorder:'#7d9081',darkBorder:'#92aa94',danger:'#813b2e',focus:'#416450',primary:'#1a3028',onPrimary:'#fffdf5',completed:'#e6e9d8',onCompleted:'#1a3028',input:'#fffdf5'};
 const dark={...light,paper:'#14221c',ink:'#f4f1e7',muted:'#bdcdbd',rule:'#536e5c',controlBorder:'#8da28e',danger:'#ffc2af',focus:'#cdeaa9',primary:'#cdeaa9',onPrimary:'#1a3028',completed:'#304c3e',onCompleted:'#f4f1e7',input:'#20372c'};
@@ -26,19 +28,13 @@ const T={
 };
 const arabicName = value => /[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/.test(value ?? '');
 const FILE_REQUIREMENTS='Try MP3, WAV or M4A. 6 seconds to 5 minutes, up to 25 MB. We analyze up to the first 27 seconds.';
-const NAME_FEEDBACK_HELP='Saves the name as feedback on this phone. It does not affect future matches.';
-const REMEMBER_HELP='Only the name and a voiceprint (a digital summary of the voice) are saved for future searches on this phone. Use public recitations only when you know the reciter’s name.';
+const REMEMBER_HELP='Your chosen reciter and a voiceprint (a digital summary of the voice) are saved for future searches on this phone. Use public recitations only when you know the reciter’s name.';
 const ANOTHER_SAMPLE_HELP='Adds another voiceprint for future searches on this phone. The 3 newest samples are kept for each reciter.';
 const AUDIO_PRIVACY='QariFind analyzes audio on this phone without uploading it.';
 const bars=[8,16,24,34,24,16,8];
 const logo=require('../assets/adaptive.png');
 const S={small:8,medium:12,large:16,section:24,card:16,control:8};
-const portraits={
-  ea_alafasy:require('../assets/reciters/mishary-alafasy.jpg'),
-  mp3q_102:require('../assets/reciters/maher-al-mueaqly.jpg'),
-  mp3q_30:require('../assets/reciters/saad-al-ghamdi.jpg'),
-  mp3q_54:require('../assets/reciters/abdulrahman-al-sudais.jpg')
-};
+
 
 function Action({children,onPress,disabled=false,primary=false,onDark=false,hint,selected=false,danger=false,fill=false,completed=false,buttonRef,accessibilityLabel}) {
   const {s}=useContext(ThemeContext);
@@ -169,7 +165,7 @@ function QariFind() {
       if (next==='background') {
         const interruptedRemoval=pendingForgetRef.current;
         setPendingForget(null);
-        if (interruptedRemoval) communicate('Removal cancelled.',`forget:${interruptedRemoval.name}`,true);
+        if (interruptedRemoval) communicate('Removal cancelled.',`forget:${rememberedKey(interruptedRemoval)}`,true);
         if (active.current?.phase !== 'picking' && active.current?.kind === 'search') cancelCurrent();
       }
     });
@@ -305,6 +301,7 @@ function QariFind() {
   const distinctArabic=Boolean(winner?.arabic?.trim() && winner.arabic.trim().normalize('NFC')!==title.trim().normalize('NFC'));
   const portrait=winner && Object.hasOwn(portraits,winner.id) && !portraitFailed ? portraits[winner.id] : null;
   const photoCredit=portrait ? portraitCredits[winner.id] : null;
+  const referenceMatch=Boolean(winner?.id && !winner.id.startsWith('local:'));
   function copyName() {
     if (!winner) return;
     try {
@@ -315,18 +312,25 @@ function QariFind() {
     }
   }
   const snapshot={matchId:result?.matchId,reciterId:winner?.id ?? null,reciterName:winner?.name ?? null};
-  function vote(value,actual='') {
-    if (!saveMatchFeedback(storage,snapshot,value,actual)) {presentNote('Feedback couldn’t be saved on this phone.');return false;}
+  function vote(value) {
+    const saved=saveMatchFeedback(storage,snapshot,value);
     setRating(value);
-    presentNote(actual?'Name saved as feedback on this phone. Future matches are unaffected.':'Feedback saved on this phone.');
-    return true;
+    presentNote(saved?'Feedback saved on this phone.':'Feedback couldn’t be saved on this phone. You can still try to remember this reciter.');
   }
-  function remember() {
+  function remember(candidate) {
     if (!result?.voiceReference || consumedMatch.current===result.matchId) return;
-    const chosen=rating==='correct' && winner ? winner.name : name.trim();
-    const outcome=rememberReciter(storage,chosen,result.voiceReference);
+    const confirmed=rating==='correct' && winner;
+    const reference=confirmed && result.references?.find(reciter=>reciter.id===winner.id);
+    const chosen=candidate?.name ?? (confirmed ? winner.name : name.trim());
+    const referenceId=candidate?.referenceId ?? (reference ? reference.id : undefined);
+    if (!candidate && !confirmed && nameSuggestions.some(item=>!item.referenceId && item.key===rememberedKey({name:chosen}))) {
+      presentNote('Choose the existing remembered reciter, or enter a different name to keep the samples separate.');
+      return;
+    }
+    const outcome=rememberReciter(storage,chosen,result.voiceReference,referenceId);
     if (outcome==='saved' || outcome==='duplicate') {
       consumedMatch.current=result.matchId;
+      setName(chosen);
       setResult(previous=>previous?.matchId===result.matchId
         ? {...previous,voiceReference:null,savedName:chosen} : previous);
       refreshLibrary();
@@ -342,7 +346,7 @@ function QariFind() {
   }
   function forget() {
     if (active.current || !pendingForget) return;
-    const ok=forgetReciter(storage,pendingForget.name,pendingForget.vectors);
+    const ok=forgetReciter(storage,pendingForget.name,pendingForget.vectors,pendingForget.referenceId);
     const updated=refreshLibrary();
     setPendingForget(null);
     presentLibraryNotice(ok?`Removed all saved voiceprints for ${pendingForget.name} from this phone.`:
@@ -368,12 +372,13 @@ function QariFind() {
   function cancelForget() {
     const entry=pendingForget;
     setPendingForget(null);
-    communicate('Removal cancelled.',entry?`forget:${entry.name}`:'library',true);
+    communicate('Removal cancelled.',entry?`forget:${rememberedKey(entry)}`:'library',true);
   }
   const editable=Boolean(result && (!winner || rating==='incorrect'));
   const savedName=result?.savedName;
   const hasSample=Boolean(result?.voiceReference || savedName);
   const supplemental=Boolean(hasSample && winner && rating==='correct');
+  const nameSuggestions=editable && result?.voiceReference ? similarReciters(name,result.references,libraryState==='ready'?entries:[]) : [];
   const rememberHelp=savedName?`This search’s voiceprint was saved for ${savedName}. Start another search to save a different sample.`:supplemental?ANOTHER_SAMPLE_HELP:REMEMBER_HELP;
   const largeDialLabel=fontScale>1.3 || width<320;
   const dialText=mode==='listening'?left+'s':busy?'Working':'Listen';
@@ -398,10 +403,10 @@ function QariFind() {
         {!!libraryNotice && <Text ref={libraryNoticeRef} accessible style={s.notice}>{libraryNotice}</Text>}
         {!entries.length && !libraryIssue && <Text style={s.detail}>No remembered reciters yet. After a search, you can save a known public reciter’s voiceprint for future searches.</Text>}
         <Text style={s.detail}>Saved voiceprints stay in this app on this phone. Forget removes all saved voiceprints for a reciter. Clearing the app’s data also removes them.</Text>
-        {entries.map(entry=><View key={entry.name} style={s.libraryEntry}>
-          <View style={[s.listRow,compact && s.compactListRow]}><View style={compact?s.compactName:s.flex}><Text accessibilityLanguage={nameLanguage(entry.name)} style={[s.label,arabicName(entry.name) && s.arabicLibraryName,arabicName(entry.name) && arabicFont,arabicName(entry.name.trim().charAt(0)) && s.rtlName]}>{entry.name}</Text><Text style={[s.sampleCount,arabicName(entry.name.trim().charAt(0)) && s.rtlName]}>{entry.vectors.length} {entry.vectors.length===1?'sample':'samples'}</Text></View>
-          <Action buttonRef={node=>{if(node) forgetButtons.current.set(entry.name,node);else forgetButtons.current.delete(entry.name);}} onPress={()=>requestForget(entry)} disabled={busy || libraryState!=='ready'} hint={`Remove all saved voiceprints for ${entry.name}`}>Forget</Action></View>
-          {pendingForget?.name===entry.name && <View style={s.confirmation}>
+        {entries.map(entry=><View key={rememberedKey(entry)} style={s.libraryEntry}>
+          <View style={[s.listRow,compact && s.compactListRow]}><View style={compact?s.compactName:s.flex}><Text accessibilityLanguage={nameLanguage(entry.name)} style={[s.label,arabicName(entry.name) && s.arabicLibraryName,arabicName(entry.name) && arabicFont,arabicName(entry.name.trim().charAt(0)) && s.rtlName]}>{entry.name}</Text><Text style={[s.sampleCount,arabicName(entry.name.trim().charAt(0)) && s.rtlName]}>{entry.vectors.length} {entry.vectors.length===1?'sample':'samples'}{entry.referenceId?' · Reference library':''}</Text></View>
+          <Action buttonRef={node=>{if(node) forgetButtons.current.set(rememberedKey(entry),node);else forgetButtons.current.delete(rememberedKey(entry));}} onPress={()=>requestForget(entry)} disabled={busy || libraryState!=='ready'} hint={`Remove all saved voiceprints for ${entry.name}`}>Forget</Action></View>
+          {pendingForget && rememberedKey(pendingForget)===rememberedKey(entry) && <View style={s.confirmation}>
             <Text ref={confirmationPrompt} accessible style={s.detail}>Remove all saved voiceprints for {entry.name}? This cannot be undone.</Text>
             <View style={s.buttons}><Action onPress={cancelForget}>Cancel</Action><Action danger onPress={forget} disabled={busy}>Remove voiceprints</Action></View>
           </View>}
@@ -450,6 +455,7 @@ function QariFind() {
                 <Text ref={resultTitle} accessible accessibilityRole="header" accessibilityLanguage={nameLanguage(title)} accessibilityLabel={winner?(nameLanguage(title)?title:"Possible match: "+title):"No confident match. Try another clip."} selectable={Boolean(winner)} style={[s.resultTitle,titleIsArabic && s.arabicTitle,titleIsArabic && arabicFont,titleStartsArabic && s.rtlName]}>{title}</Text>
               </View>
               {portrait && <Image source={portrait} style={s.portrait} resizeMode="cover" accessibilityLabel={`Portrait of ${winner.name}`} onError={()=>setPortraitFailed(true)}/>}
+              {!portrait && referenceMatch && <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.portrait,s.portraitFallback]}><Text style={s.portraitInitials} allowFontScaling={false}>{referenceInitials(winner.name)}</Text></View>}
             </View>
             {distinctArabic && <Text selectable accessibilityLanguage="ar" style={[s.resultArabic,arabicFont]}>{winner.arabic}</Text>}
             <Text style={s.resultLabel}>{winner?(winner.remembered?'From your saved samples':'Possible match'):'Try another clip'}</Text>
@@ -477,18 +483,23 @@ function QariFind() {
           </View>
         </View>}
         {(editable || supplemental) && <View style={s.form}>
-          {editable && <>
+          {editable && hasSample && <>
             <Text style={s.label}>Reciter’s name (if known)</Text>
             <TextInput accessibilityLabel="Reciter’s name, if known" placeholder="Enter the reciter’s name" placeholderTextColor={C.muted} autoCorrect={false}
-              autoCapitalize="words" returnKeyType="done" onSubmitEditing={Keyboard.dismiss} maxLength={120} value={name} onFocus={()=>setNameFocused(true)} onBlur={()=>setNameFocused(false)} selectionColor={C.lime} onChangeText={setName} style={[s.input,nameFocused && s.focused]}/>
+              autoCapitalize="words" returnKeyType="done" onSubmitEditing={Keyboard.dismiss} maxLength={120} value={name} onFocus={()=>setNameFocused(true)} onBlur={()=>setNameFocused(false)} selectionColor={C.lime} onChangeText={setName} style={[s.input,nameFocused && s.focused]} editable={!savedName}/>
           </>}
-          {editable && <View style={s.saveChoice}>
-            <Text style={s.detail}>{NAME_FEEDBACK_HELP}</Text>
-            <Action hint={NAME_FEEDBACK_HELP} onPress={()=>vote(winner?'incorrect':'no-match',name)} disabled={!name.trim()}>Save name only</Action>
-          </View>}
           {hasSample && <View style={s.saveChoice}>
             <Text style={s.detail}>{rememberHelp}</Text>
-            <Action primary completed={Boolean(savedName)} hint={rememberHelp} onPress={remember} disabled={Boolean(savedName) || (editable && !name.trim())}>{savedName?'Sample saved':supplemental?'Save another sample':'Remember this reciter'}</Action>
+            {!!nameSuggestions.length && <View style={s.suggestions}>
+              <Text accessibilityRole="header" style={s.label}>Similar reciters</Text>
+              <Text style={s.detail}>If the name refers to one of these reciters, save the sample under their existing name. You can also remember a different reciter.</Text>
+              {nameSuggestions.map(candidate=><Action key={candidate.key} accessibilityLabel={'Save voiceprint for '+candidate.name+', '+candidate.source} onPress={()=>remember(candidate)}>
+                <Text style={[arabicName(candidate.name) && arabicFont,arabicName(candidate.name) && s.arabicSuggestion]} accessibilityLanguage={nameLanguage(candidate.name)}>{candidate.name}</Text>
+                {candidate.arabic && candidate.arabic!==candidate.name && <Text accessibilityLanguage="ar" style={[s.arabicSuggestion,arabicFont]}>{'\n'}{candidate.arabic}</Text>}
+                {'\n'}<Text style={s.suggestionSource}>{candidate.source}</Text>
+              </Action>)}
+            </View>}
+            <Action primary={!nameSuggestions.length} completed={Boolean(savedName)} hint={rememberHelp} onPress={()=>remember()} disabled={Boolean(savedName) || (editable && !name.trim())}>{savedName?'Sample saved':supplemental?'Save another sample':nameSuggestions.length?'Remember as a different reciter':'Remember this reciter'}</Action>
           </View>}
           {editable && !hasSample && <Text style={s.detail}>To remember a reciter for future matches, try another clear clip containing at least 6 seconds of recitation.</Text>}
         </View>}
@@ -541,7 +552,7 @@ function makeStyles(C){return StyleSheet.create({
   resultTitle:{...T.display,fontSize:38,lineHeight:43,letterSpacing:-1.3,color:C.white},
   arabicFont:{fontFamily:'NotoNaskhArabic',fontWeight:'400',letterSpacing:0},arabicTitle:{fontFamily:undefined,letterSpacing:0,fontSize:38,lineHeight:65,writingDirection:'auto',textAlign:'auto'},rtlName:{writingDirection:'rtl',textAlign:'right'},
   resultArabic:{fontSize:28,lineHeight:48,fontWeight:'400',color:C.white,writingDirection:'rtl',textAlign:'right'},
-  resultLabel:{...T.label,color:C.lime},resultDetail:{...T.body,color:C.onDark},portrait:{width:96,height:96,borderRadius:12},
+  resultLabel:{...T.label,color:C.lime},resultDetail:{...T.body,color:C.onDark},portrait:{width:96,height:96,borderRadius:12},portraitFallback:{backgroundColor:'#304c3e',alignItems:'center',justifyContent:'center'},portraitInitials:{...T.display,fontSize:30,color:C.lime},
   photoCredit:{...T.meta,lineHeight:24,color:C.onDark},photoCredits:{gap:0},creditLink:{minHeight:48,minWidth:48,justifyContent:'center',alignSelf:'flex-start',paddingHorizontal:4,maxWidth:'100%',borderRadius:S.control,borderWidth:1,borderColor:'transparent'},creditLinkText:{...T.label,color:C.focus,textDecorationLine:'underline'},arabicCredit:{fontSize:16,letterSpacing:0,fontWeight:'400'},copyNote:{...T.secondary,color:C.lime},
   resultActions:{flexDirection:'row',flexWrap:'wrap',gap:S.small},darkAction:{minHeight:48,alignItems:'center',borderColor:C.darkBorder},fillAction:{flexGrow:1,flexBasis:116},
   darkPrimary:{backgroundColor:C.lime,borderColor:C.lime},darkActionText:{color:C.white,textAlign:'center'},darkAccentText:{color:C.lime},darkPrimaryText:{color:C.forest},
@@ -551,6 +562,7 @@ function makeStyles(C){return StyleSheet.create({
   buttons:{flexDirection:'row',flexWrap:'wrap',gap:S.small},action:{borderWidth:1,borderColor:C.controlBorder,borderRadius:S.control,minHeight:48,maxWidth:'100%',justifyContent:'center',paddingHorizontal:S.medium,paddingVertical:S.small},
   primary:{backgroundColor:C.primary,borderColor:C.primary},primaryText:{color:C.onPrimary},actionText:{...T.control,color:C.ink},pressed:{opacity:.82},disabled:{opacity:.5},danger:{borderColor:C.danger},dangerText:{color:C.danger},completed:{backgroundColor:C.completed,borderColor:C.controlBorder},completedText:{color:C.onCompleted},focused:{borderColor:C.focus,shadowColor:C.focus,shadowOpacity:.18,shadowRadius:2,shadowOffset:{width:0,height:1}},darkFocused:{borderColor:C.lime},
   form:{gap:S.small},label:{...T.label,color:C.ink},arabicLibraryName:{fontSize:22,lineHeight:36,fontWeight:'400',writingDirection:'auto',textAlign:'auto'},sampleCount:{...T.meta,color:C.muted},input:{...T.body,color:C.ink,minHeight:48,padding:10,borderWidth:1,borderColor:C.controlBorder,borderRadius:S.control,backgroundColor:C.input},
+  suggestions:{alignSelf:'stretch',gap:S.small,borderWidth:1,borderColor:C.rule,borderRadius:S.control,padding:S.medium,marginTop:S.small},suggestionSource:{...T.meta,color:C.muted,fontWeight:'400'},arabicSuggestion:{fontSize:20,lineHeight:32,fontWeight:'400'},
   saveChoice:{alignItems:'flex-start',gap:S.medium,borderTopWidth:1,borderColor:C.rule,paddingTop:S.medium,marginTop:S.small},
   library:{paddingVertical:S.large,gap:S.medium},libraryEntry:{gap:S.small},confirmation:{borderWidth:1,borderColor:C.rule,borderRadius:S.control,padding:S.medium,gap:S.small,marginTop:S.medium},flex:{flex:1},listRow:{flexDirection:'row',alignItems:'center',gap:S.medium,borderTopWidth:1,borderColor:C.rule,paddingTop:S.medium},
   compactListRow:{flexDirection:'column',alignItems:'flex-start'},notice:{...T.secondary,color:C.ink},footer:{...T.meta,color:C.muted,borderTopWidth:1,borderColor:C.rule,paddingTop:12},

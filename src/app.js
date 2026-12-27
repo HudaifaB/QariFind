@@ -1,18 +1,18 @@
+import {similarReciters,referenceInitials} from '../mobile/src/reciter-directory.js';
 import {nameLanguage} from '../mobile/src/name-language.js';
 import './style.css';
 import {throwIfCancelled,waitForResource} from '../mobile/src/operation.js';
 import {saveMatchFeedback} from './feedback.js';
-import {REMEMBERED_KEY, inspectRemembered, readRemembered, rememberReciter, forgetReciter, rememberedStorageMessage} from './remembered.js';
+import {REMEMBERED_KEY, inspectRemembered, readRemembered, rememberReciter, forgetReciter, rememberedStorageMessage, rememberedKey} from './remembered.js';
 import {decode, identify, modelFilesAvailable, prepareModel} from './model.js';
 import {ModelSetupError} from '../mobile/src/model-download.js';
-import portraitCredits from '../mobile/assets/reciters/credits.json';
 
 const $ = id => document.getElementById(id);
 const record = $('record'), file = $('file'), progress = $('progress'), results = $('results');
 // Start the same portrait bundle for every search, before the reciter is known.
-let portraitFiles,portraitLoading;
+let portraitAssets,portraitLoading;
 function preloadPortraits() {
-  portraitLoading ??= import('./portraits.js').then(module=>portraitFiles=module.default)
+  portraitLoading ??= import('./portraits.js').then(module=>module.loadPortraits()).then(assets=>portraitAssets=assets)
     .catch(()=>{portraitLoading=undefined;return null;});
   return portraitLoading;
 }
@@ -43,8 +43,10 @@ function renderRemembered() {
   $('remembered-count').textContent = issue ? '· Check storage' : `(${entries.length})`;
   $('remembered-empty').hidden = entries.length > 0 || status !== 'ready';
   rememberedList.replaceChildren();
-  for (const {name, vectors} of entries) {
+  for (const entry of entries) {
+    const {name,vectors,referenceId} = entry;
     const item = document.createElement('li');
+    item.dataset.reciterKey = rememberedKey(entry);
     const label = document.createElement('span');
     label.className = 'remembered-entry';
     const reciterName = document.createElement('bdi');
@@ -56,6 +58,7 @@ function renderRemembered() {
     sampleCount.className = 'remembered-samples';
     sampleCount.textContent = `${vectors.length} ${vectors.length === 1 ? 'sample' : 'samples'}`;
     label.append(reciterName, sampleCount);
+    if (referenceId) sampleCount.textContent += ' · Reference library';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Forget';
@@ -64,7 +67,7 @@ function renderRemembered() {
     button.addEventListener('click', () => {
       $('remembered-status').textContent = '';
       renderRemembered();
-      const row = [...rememberedList.children].find(row => row.querySelector('bdi').textContent === name);
+      const row = [...rememberedList.children].find(row => row.dataset.reciterKey === rememberedKey(entry));
       if (!row || row.querySelector('button').disabled) return;
       const confirmation = document.createElement('div');
       confirmation.className = 'forget-confirmation';
@@ -83,7 +86,7 @@ function renderRemembered() {
       remove.textContent = 'Remove voiceprints';
       remove.onclick = () => {
         if (mode !== 'idle') return;
-        const removed = forgetReciter(localStorageHandle(), name, vectors);
+        const removed = forgetReciter(localStorageHandle(), name, vectors, referenceId);
         renderRemembered();
         $('remembered-reciters').querySelector('summary').focus();
         $('remembered-status').textContent = removed
@@ -109,10 +112,8 @@ function renderCorrection() {
   const hasSample = Boolean(currentOutcome?.voiceReference || savedName);
   const supplemental = currentVerdict === 'correct' && hasSample;
   correctionForm.hidden = !editable && !supplemental;
-  $('correction-name').hidden = !editable;
-  actualReciter.disabled = !editable;
-  $('save-name-choice').hidden = !editable;
-  $('save-name').disabled = !editable;
+  $('correction-name').hidden = !editable || !hasSample;
+  actualReciter.disabled = !editable || !hasSample || Boolean(savedName);
   $('enrollment').hidden = !hasSample;
   $('enrollment-unavailable').hidden = !editable || hasSample;
   if (savedName) {
@@ -129,6 +130,7 @@ function renderCorrection() {
   rememberButton.disabled = Boolean(savedName);
   rememberButton.textContent = savedName ? 'Sample saved'
     : supplemental ? 'Save another sample' : 'Remember this reciter';
+  renderSuggestions();
 }
 
 function resetFeedback(outcome) {
@@ -137,6 +139,8 @@ function resetFeedback(outcome) {
     reciterId: outcome.match?.id ?? null,
     reciterName: outcome.match?.name ?? null,
     voiceReference: outcome.voiceReference ?? null,
+    match: outcome.match ?? null,
+    references: outcome.references ?? [],
     savedName: null
   } : null;
   const hasMatch = Boolean(outcome?.match);
@@ -161,54 +165,102 @@ function persistFeedback(verdict, name) {
 for (const [verdict, button] of Object.entries(voteButtons)) {
   button.addEventListener('click', () => {
     if (!currentOutcome || results.hidden || $('feedback-actions').hidden || currentVerdict === verdict) return;
-    if (!persistFeedback(verdict)) {
-      feedbackStatus.textContent = 'Could not save feedback. Browser storage may be unavailable.';
-      return;
-    }
+    const feedbackSaved = persistFeedback(verdict);
     currentVerdict = verdict;
     actualReciter.value = '';
     renderCorrection();
     for (const [choice, option] of Object.entries(voteButtons)) {
       option.setAttribute('aria-pressed', String(choice === verdict));
     }
-    feedbackStatus.textContent = 'Feedback saved in this browser.';
+    feedbackStatus.textContent = feedbackSaved ? 'Feedback saved in this browser.' : 'Could not save feedback. You can still try to remember this reciter.';
   });
+}
+
+const suggestionList = $('suggestion-list');
+let nameSuggestions = [];
+
+function renderSuggestions() {
+  const editable = currentVerdict === 'incorrect' || currentVerdict === 'no-match';
+  nameSuggestions = editable && currentOutcome?.voiceReference
+    ? similarReciters(actualReciter.value.trim(), currentOutcome.references, readRemembered(localStorageHandle())) : [];
+  $('reciter-suggestions').hidden = !nameSuggestions.length;
+  rememberButton.classList.toggle('different-reciter',Boolean(nameSuggestions.length));
+  suggestionList.replaceChildren();
+  for (const candidate of nameSuggestions) {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.className = 'reciter-suggestion';
+    const name = document.createElement('bdi');
+    name.textContent = candidate.name;
+    name.lang = nameLanguage(candidate.name) ?? document.documentElement.lang;
+    const detail = document.createElement('span');
+    detail.textContent = candidate.source;
+    choice.append(name);
+    if (candidate.arabic && candidate.arabic !== candidate.name) {
+      const arabic = document.createElement('bdi');
+      arabic.textContent = candidate.arabic;
+      arabic.lang = 'ar';
+      choice.append(arabic);
+    }
+    choice.append(detail);
+    choice.setAttribute('aria-label','Save voiceprint for ' + candidate.name + ', ' + candidate.source);
+    choice.onclick = () => saveRemembered(candidate);
+    suggestionList.append(choice);
+  }
+  if (editable && currentOutcome?.voiceReference) {
+    rememberButton.textContent = nameSuggestions.length ? 'Remember as a different reciter' : 'Remember this reciter';
+  }
+}
+
+actualReciter.addEventListener('input', renderSuggestions);
+
+function saveRemembered({name,referenceId}) {
+  if (!currentOutcome?.voiceReference || results.hidden || correctionForm.hidden) return;
+  const status = rememberReciter(localStorageHandle(), name, currentOutcome.voiceReference, referenceId);
+  if (status === 'saved' || status === 'duplicate') {
+    currentOutcome.voiceReference = null;
+    currentOutcome.savedName = name;
+    actualReciter.value = name;
+    renderRemembered();
+    renderCorrection();
+  }
+  feedbackStatus.textContent = status === 'saved'
+    ? 'Voiceprint saved for ' + name + '. Future searches in this browser will compare against it.'
+    : status === 'duplicate'
+      ? 'This voiceprint is already saved for this reciter.'
+      : status === 'conflict'
+        ? 'This exact voiceprint is already saved under a different reciter. Check your remembered reciters before saving again.'
+        : status === 'full'
+          ? 'Your local library is full. Forget a reciter before adding another.'
+          : rememberedStorageMessage(status) || 'Could not save a voiceprint. Check the name and try again.';
+  if (status === 'saved' || status === 'duplicate') {
+    feedbackStatus.tabIndex = -1;
+    feedbackStatus.focus();
+  }
+  if (status === 'corrupt' || status === 'unavailable') renderRemembered();
 }
 
 correctionForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (!currentOutcome || results.hidden || correctionForm.hidden) return;
-  const name = currentVerdict === 'correct' ? currentOutcome.reciterName : actualReciter.value.trim();
+  if (!currentOutcome?.voiceReference || results.hidden || correctionForm.hidden) return;
+  if (currentVerdict === 'correct') {
+    const match = currentOutcome.match;
+    const reference = currentOutcome.references.find(reciter => reciter.id === match.id);
+    saveRemembered({name:match.name, referenceId:reference?.id});
+    return;
+  }
+  const name = actualReciter.value.trim();
   if (!name) {
     feedbackStatus.textContent = 'Enter the reciter’s name first.';
     actualReciter.focus();
     return;
   }
-  if (event.submitter === rememberButton) {
-    const voiceReference = currentOutcome.voiceReference;
-    if (!voiceReference) return;
-    const status = rememberReciter(localStorageHandle(), name, voiceReference);
-    if (status === 'saved' || status === 'duplicate') {
-      currentOutcome.voiceReference = null;
-      currentOutcome.savedName = name;
-      renderRemembered();
-      renderCorrection();
-    }
-    feedbackStatus.textContent = status === 'saved'
-      ? 'Voiceprint saved. Future searches in this browser will compare against it.'
-      : status === 'duplicate'
-        ? 'This voiceprint is already saved for this reciter.'
-        : status === 'conflict'
-          ? 'This exact voiceprint is already saved under a different reciter. Check your remembered reciters before saving again.'
-          : status === 'full'
-            ? 'Your local library is full. Forget a reciter before adding another.'
-            : rememberedStorageMessage(status) || 'Could not save a voiceprint. Check the name and try again.';
-    if (status === 'corrupt' || status === 'unavailable') renderRemembered();
+  if (nameSuggestions.some(candidate => !candidate.referenceId && candidate.key === rememberedKey({name}))) {
+    feedbackStatus.textContent = 'Choose the existing remembered reciter, or enter a different name to keep the samples separate.';
+    suggestionList.querySelector('button')?.focus();
     return;
   }
-  feedbackStatus.textContent = persistFeedback(currentVerdict, name)
-    ? 'Name saved as feedback in this browser. Future matches are unaffected.'
-    : 'Could not save the name. Browser storage may be unavailable.';
+  saveRemembered({name});
 });
 
 function renderModelSetup() {
@@ -266,15 +318,23 @@ function showListening(restoreFocus = true) {
 }
 function renderPortrait(match) {
   const slot = $('portrait-slot');
-  const credit = match && Object.hasOwn(portraitCredits, match.id) ? portraitCredits[match.id] : null;
   const outcome = currentOutcome;
   slot.replaceChildren();
   slot.hidden = true;
   $('portrait-credit').hidden = true;
-  if (!credit) return;
-  const paint = files => {
-    if (currentOutcome !== outcome) return;
-    const url = files?.[`../mobile/assets/reciters/${credit.file}`];
+  if (!match?.id || match.id.startsWith('local:')) return;
+  const fallback = document.createElement('span');
+  fallback.className = 'portrait-fallback';
+  fallback.textContent = referenceInitials(match.name);
+  fallback.setAttribute('aria-hidden','true');
+  slot.append(fallback);
+  slot.hidden = false;
+  const paint = assets => {
+    if (currentOutcome !== outcome || !assets) return;
+    const {credits,files} = assets;
+    const credit = Object.hasOwn(credits, match.id) ? credits[match.id] : null;
+    if (!credit) return;
+    const url = files[`../mobile/assets/reciters/${credit.file}`];
     if (!url) return;
     const portrait = document.createElement('img');
     portrait.className = 'reciter-portrait';
@@ -283,12 +343,12 @@ function renderPortrait(match) {
     portrait.alt = `Portrait of ${match.name}`;
     portrait.addEventListener('error', () => {
       if (slot.contains(portrait)) {
-        slot.hidden = true;
+        slot.replaceChildren(fallback);
         $('portrait-credit').hidden = true;
       }
     });
     portrait.src = url;
-    slot.append(portrait);
+    slot.replaceChildren(portrait);
     slot.hidden = false;
     $('portrait-credit').hidden = false;
     $('portrait-author').textContent = credit.author;
@@ -297,7 +357,7 @@ function renderPortrait(match) {
     $('portrait-license-name').textContent = credit.license;
     $('portrait-license').href = credit.licenseUrl;
   };
-  if (portraitFiles) paint(portraitFiles);
+  if (portraitAssets) paint(portraitAssets);
   else void preloadPortraits().then(paint);
 }
 function showResult(label, title, note, arabic = '', outcome = null) {
@@ -431,9 +491,9 @@ async function search(getClip,recorded=false) {
     } else if (result.accepted) {
       showResult(result.first.remembered ? 'From your saved samples' : 'Possible match',result.first.name,
         result.first.remembered ? 'This resembles a voiceprint you saved in this browser. It’s an estimate, not a verified identification.' : 'This matches a voice in the reference library. It’s an estimate, not a verified identification.',
-        result.first.arabic,{match:result.first,voiceReference:result.voiceReference});
+        result.first.arabic,{match:result.first,voiceReference:result.voiceReference,references:result.references});
     } else {
-      showResult('Try another clip','No confident match',result.reason || 'The voice may not be in the library, or the clip may be noisy. Try a clearer passage.','',{voiceReference:result.voiceReference});
+      showResult('Try another clip','No confident match',result.reason || 'The voice may not be in the library, or the clip may be noisy. Try a clearer passage.','',{voiceReference:result.voiceReference,references:result.references});
     }
     state('Ready to listen again','Play another clip or choose one below.');
   } catch(error) {

@@ -32,8 +32,8 @@ This record is shared by the responsive browser app at the repository root and t
 
 - Recognize likely reciters using speaker embeddings from a pretrained ECAPA-TDNN model, a supplied reference gallery, and similarity-based matching. Input is not checked for Qur’an content, and the app cannot verify someone's identity.
 - Explain weak or ambiguous results and offer another search. Similarity thresholds are prototype heuristics; no calibrated confidence percentage or validated accuracy claim exists.
-- Allow users to confirm or correct a suggested match and save a known name as local feedback. Feedback alone does not alter the recognition model or gallery.
-- Allow explicit enrollment of suitable excerpts from known public reciters, supplementary samples after a correct match, and removal of remembered reciters. A remembered reference contains the name and a derived voiceprint. A saved sample may not generalize to every recording.
+- Allow users to confirm or reject a suggested match as local feedback. Feedback alone does not alter the recognition model or gallery.
+- Allow explicit enrollment of suitable excerpts from known public reciters, supplementary samples after a correct match, and removal of remembered reciters. A remembered reference contains the name, an optional built-in reciter ID, and a derived voiceprint. Similar-name suggestions require an explicit choice to link the sample to an existing reciter. A saved sample may not generalize to every recording.
 - Analyze audio locally without an account, backend or audio upload. Do not retain the original recording; native file selections may have temporary local copies during analysis. Stop microphone capture when it ends.
 - Keep feedback and enrolled voiceprints on the user's device. Explain the effects of clearing local data and the distinction between recording, feedback and voiceprint storage.
 - The browser and native apps use the same pinned model format and matching approach. Preserve compatibility with existing data and platform-specific constraints.
@@ -42,7 +42,7 @@ This record is shared by the responsive browser app at the repository root and t
 ## Brand Commitments
 
 - The product name is QariFind. Existing public-facing language includes “Find the voice behind a Qur’an recitation.”
-- Use clear, respectful, approachable language about Qur’an recitation and public reciters. Name recognition outcomes honestly and distinguish “Save name only,” “Remember this reciter,” and “Save another sample.”
+- Use clear, respectful, approachable language about Qur’an recitation and public reciters. Name recognition outcomes honestly and use “Remember this reciter” and “Save another sample” consistently.
 - Existing product identity assets are `public/icon.png`, `mobile/assets/icon.png`, and `mobile/assets/adaptive.png`.
 - Preserve model attribution to Khadija Yahya's Quraa assets and SpeechBrain where relevant. See the root README for model provenance and repository licensing notes.
 
