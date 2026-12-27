@@ -4,7 +4,7 @@
     "slug": "qarifind",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.hudaifab.qarifind",
       "supportsTablet": false
@@ -12,6 +12,7 @@
     "android": {
       "package": "com.hudaifab.qarifind",
       "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#1a3028"

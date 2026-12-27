@@ -1,17 +1,4 @@
 import {File, Paths} from 'expo-file-system';
+import {createFileStorage} from './file-storage.js';
 
-export const storage = {
-  getItem(key) {
-    const file = new File(Paths.document, key+'.json');
-    return file.exists ? file.textSync() : null;
-  },
-  setItem(key, value) {
-    const file = new File(Paths.document, key+'.json');
-    if (!file.exists) file.create();
-    file.write(value);
-  },
-  removeItem(key) {
-    const file = new File(Paths.document, key+'.json');
-    if (file.exists) file.delete();
-  }
-};
+export const storage = createFileStorage(name => new File(Paths.document,name));

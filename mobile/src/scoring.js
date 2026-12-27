@@ -1,4 +1,5 @@
-export const RATE = 16_000;
+import {RATE} from './audio-limits.js';
+export {RATE};
 export const WINDOW = RATE * 6;
 
 export function selectWindows(samples) {
@@ -40,8 +41,10 @@ export function projectEmbeddings(gallery, embeddings) {
     if (embedding.length !== dim) throw new Error('Unexpected voiceprint size.');
     const unit = normalized(embedding);
     const reduced = new Float64Array(k);
-    for (let j = 0; j < k; j++) {
-      for (let d = 0; d < dim; d++) reduced[j] += (unit[d] - center[d]) * projection[d * k + j];
+    for (let d = 0; d < dim; d++) {
+      const centered = unit[d] - center[d];
+      const offset = d * k;
+      for (let j = 0; j < k; j++) reduced[j] += centered * projection[offset + j];
     }
     return normalized(reduced);
   });
@@ -60,11 +63,13 @@ export function referenceFromProjections(projected) {
 export function rankProjected(gallery, projected) {
   const {meta: {proj_k:k, n, people, person_index, names, names_en}, centroids} = gallery;
   const scores = new Float64Array(people.length);
+  const byPerson = new Float64Array(people.length);
   for (const vector of projected) {
-    const byPerson = new Float64Array(people.length).fill(-1);
+    byPerson.fill(-1);
     for (let i = 0; i < n; i++) {
       let dot = 0;
-      for (let j = 0; j < k; j++) dot += vector[j] * centroids[i * k + j];
+      const offset = i * k;
+      for (let j = 0; j < k; j++) dot += vector[j] * centroids[offset + j];
       const person = person_index[i];
       byPerson[person] = Math.max(byPerson[person], dot);
     }

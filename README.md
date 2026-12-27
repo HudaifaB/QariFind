@@ -40,16 +40,16 @@ Alternatively, use **Code → Download ZIP** on GitHub, extract it, open the fol
 
 Open the local URL printed by Vite (normally **http://localhost:5173**). The browser app runs from the repository root; you do not need the `mobile/` directory or Xcode for desktop testing.
 
-> On first recognition, QariFind downloads the pinned model and gallery (approximately 85 MB). The browser caches these assets if storage permits, so subsequent searches can reuse them. Keep the terminal running while you use the app.
+> Before searching for the first time, choose **Download model** to prepare the pinned model and gallery (approximately 85 MB). You can also start a search and let the download finish before voice comparison. The browser caches these assets if storage permits, so subsequent searches can reuse them. Keep the terminal running while you use the app.
 
 ### Use QariFind
 
 1. Click the green **Listen** dial and allow microphone access. Play a clear, solo recitation on another device or speaker; keep it near the microphone. Let the 12-second recording finish, or tap the dial again to stop early.
-2. Alternatively, click **Choose an audio clip** and select a recording. Clips must be at least six seconds long and no larger than 25 MB. QariFind analyzes at most the first 27 seconds. MP3 and WAV are good starting formats; other supported formats depend on your browser.
+2. Alternatively, click **Choose an audio clip** and select a recording. Clips must be six seconds to five minutes long and no larger than 25 MB. QariFind analyzes at most the first 27 seconds. MP3 and WAV are good starting formats; other supported formats depend on your browser.
 3. Wait for the voice comparison. If the app returns a possible match, choose **Correct** or **Incorrect**. If it cannot confidently identify the voice, try a cleaner passage.
    - After confirming a correct match, choose **Save another sample** to add the voiceprint to that reciter's local references.
 4. After an incorrect or no-match result, enter the actual reciter's name under **Who was it?**
-   - **Save name** records a feedback note only. It does not change the model or recognition gallery.
+   - **Save name only** records a feedback note only. It does not change the model or recognition gallery.
    - **Remember this reciter** enrolls a voiceprint when the clip is suitable for enrollment. Future searches in this browser check that voiceprint too. Save only public reciters whose names you know.
 5. Open **Remembered reciters** to review your local gallery or use **Forget** to remove a reciter's saved voiceprints.
 
@@ -88,7 +88,7 @@ QariFind performs speaker/voice comparison, **not recording fingerprinting**. It
 
 ## Development and production build
 
-The public tester build is hosted at [QariFind on GitHub Pages](https://hudaifab.github.io/QariFind/). On iPhone, open it in Safari, tap Share, then Add to Home Screen. Allow microphone access when prompted, or choose a local audio clip. The first analysis requires internet access to download the model. Feedback and remembered reciters remain on the tester's device.
+The public tester build is hosted at [QariFind on GitHub Pages](https://hudaifab.github.io/QariFind/). On iPhone, open it in Safari, tap Share, then Add to Home Screen. Allow microphone access when prompted, or choose a local audio clip. The initial model download requires internet access and can be started before searching. Feedback and remembered reciters remain on the tester's device.
 
 From the repository root:
 
@@ -98,7 +98,7 @@ npm run build     # Generate the production site in dist/
 npm run preview   # Preview the production build locally
 ```
 
-The production build can be deployed to a static HTTPS host. If you use the browser app on an actual phone via another machine, serve it over HTTPS. A plain `http://192.168.x.x` LAN URL normally does not qualify as a secure context for microphone access; localhost or HTTPS does. File upload remains an alternative when microphone access is unavailable.
+The production build can be deployed to a static HTTPS host. If you use the browser app on an actual phone via another machine, serve it over HTTPS. A plain `http://192.168.x.x` LAN URL normally does not qualify as a secure context for microphone access; localhost or HTTPS does. Choosing a local audio clip remains an alternative when microphone access is unavailable.
 
 Optional: create a local `.env` file with `VITE_MODEL_ROOT` pointing to a directory or compatible HTTPS mirror containing the **exact** pinned `ecapa.onnx`, `gallery.json` and `gallery.bin` files. Restart Vite after changing the setting. Do not commit model binaries or recordings.
 
@@ -108,9 +108,9 @@ Optional: create a local `.env` file with `VITE_MODEL_ROOT` pointing to a direct
 | --- | --- |
 | `npm` or `node` is not recognized | Install Node.js 22.12+ and reopen your terminal. Check with `node -v` and `npm -v`. |
 | The site is not loading | Ensure `npm run dev` is still running and open the URL Vite prints. If another port is in use, Vite may select a different port. |
-| Microphone unavailable | Use localhost or HTTPS, grant the site microphone permission, and check the system's microphone privacy settings. A file upload is also supported. |
-| First search takes a long time | The model download is about 85 MB. Use a reliable connection and allow it to finish; subsequent runs may use cached files. |
-| Could not read the clip | Try an MP3 or WAV excerpt of at least six seconds and under 25 MB. Avoid silence, multiple speakers and substantial background noise. |
+| Microphone unavailable | Use localhost or HTTPS, grant the site microphone permission, and check the system's microphone privacy settings. You can also choose a local audio clip. |
+| First search takes a long time | The model download is about 85 MB. Choose **Download model** beforehand on a reliable connection, or follow the download progress after starting a search. Subsequent runs may use cached files. |
+| Could not read the clip | Try an MP3 or WAV excerpt from six seconds to five minutes and under 25 MB. Avoid silence, multiple speakers and substantial background noise. |
 | No confident match | The voice may be missing from the gallery, the passage may be too quiet, or the similarities may be too close. Try a clear recording or enroll a known public reciter. |
 | Remembered reciter is not recognized later | Test another clear recording; enroll two or three representative clips under the same name. A single reference does not guarantee recognition across sessions. |
 | Saved reciters disappeared | They are stored only in the browser/profile and site origin where you enrolled them. Private browsing, a different port/origin or clearing site data can separate or remove them. |

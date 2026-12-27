@@ -36,8 +36,8 @@ test('does not force weak or ambiguous matches or override a stronger gallery ma
 test('stores bounded references per name, refuses bad vectors and handles blocked storage', () => {
   const storage = memoryStorage();
   assert.equal(rememberReciter(storage,'Reciter',[0,0]),'invalid');
-  for (const name of ['Reciter','reciter',' RECITER ','Reciter']) {
-    assert.equal(rememberReciter(storage,name,[1,0]),'saved');
+  for (const [name,vector] of [['Reciter',[1,0]],['reciter',[0.8,0.6]],[' RECITER ',[0.6,0.8]],['Reciter',[0,1]]]) {
+    assert.equal(rememberReciter(storage,name,vector),'saved');
   }
   assert.equal(readRemembered(storage).length,1);
   assert.equal(readRemembered(storage)[0].vectors.length,3);

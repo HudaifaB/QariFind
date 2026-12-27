@@ -1,13 +1,14 @@
+import {throwIfCancelled,waitForResource} from './operation.js';
 import {Platform} from 'react-native';
-import {AudioRecorder, AudioManager, decodeAudioData, getAudioDuration} from 'react-native-audio-api';
+import {AudioRecorder, AudioManager, AudioBuffer, decodeAudioData, getAudioDuration} from 'react-native-audio-api';
 import * as DocumentPicker from 'expo-document-picker';
 import {File} from 'expo-file-system';
-import {RATE} from './scoring.js';
+import {RATE,RECORD_SECONDS,EXCERPT_SECONDS,checkFileSize,checkDuration} from './audio-limits.js';
 import {mono, resample} from './pcm.js';
 
-export const SECONDS = 12;
+export const SECONDS = RECORD_SECONDS;
 export async function listen(signal, tick) {
-  if (await AudioManager.requestRecordingPermissions() !== 'Granted') {
+  if (await waitForResource(AudioManager.requestRecordingPermissions(),signal,()=>{}) !== 'Granted') {
     throw new Error('Allow microphone access in Settings to use Listen.');
   }
   if (signal.aborted) return null;
@@ -46,8 +47,12 @@ export async function listen(signal, tick) {
     started = true;
     if (signal.aborted) return null;
     const start = Date.now();
-    tick(SECONDS);
-    interval = setInterval(() => tick(Math.max(0, SECONDS - Math.floor((Date.now()-start)/1000))),250);
+    let last = SECONDS;
+    tick(last);
+    interval = setInterval(() => {
+      const next=Math.max(0, SECONDS-Math.floor((Date.now()-start)/1000));
+      if (next!==last) {last=next;tick(next);}
+    },250);
     timeout = setTimeout(done,(SECONDS+1)*1000);
     await ended;
     if (failure) throw failure;
@@ -70,23 +75,35 @@ export async function listen(signal, tick) {
   }
 }
 
-export async function chooseAudio() {
+export async function chooseAudio(signal,onSelected=()=>{}) {
   const result = await DocumentPicker.getDocumentAsync({type:'audio/*',copyToCacheDirectory:true});
   if (result.canceled) return null;
   const asset = result.assets[0];
   const file = new File(asset.uri);
   try {
-    if ((asset.size ?? file.size) > 25*1024*1024) throw new Error('Choose an audio clip under 25 MB.');
+    throwIfCancelled(signal);
+    onSelected();
+    checkFileSize(file.size ?? asset.size);
     let audio;
     try {
       const duration = await getAudioDuration(asset.uri);
-      if (duration > 300) throw new Error('long');
-      audio = await decodeAudioData(asset.uri, RATE);
+      checkDuration(duration);
+      throwIfCancelled(signal);
+      const decoder=globalThis.createAudioDecoder();
+      if (typeof decoder.decodeFileExcerpt==='function') {
+        const localPath=decodeURIComponent(asset.uri.replace(/^file:\/\//,''));
+        audio=new AudioBuffer(await decoder.decodeFileExcerpt(localPath,RATE,EXCERPT_SECONDS));
+      } else {
+        // Existing development clients retain the duration-bounded path until rebuilt.
+        audio=await decodeAudioData(asset.uri,RATE);
+      }
     } catch (e) {
-      if (e.message === 'long') throw new Error('Choose an excerpt shorter than five minutes.');
-      throw new Error('QariFind couldn’t read that file. Try MP3, WAV, or M4A.');
+      throwIfCancelled(signal);
+      if (e.message?.startsWith('This file is too long') || e.message?.startsWith('Could not determine')) throw e;
+      throw new Error('QariFind couldn’t read the audio file. Try MP3, WAV or M4A.');
     }
-    return resample(mono(audio, Math.ceil(audio.sampleRate * 27)),audio.sampleRate,RATE);
+    throwIfCancelled(signal);
+    return resample(mono(audio, Math.ceil(audio.sampleRate * EXCERPT_SECONDS)),audio.sampleRate,RATE);
   } finally {
     // The picker provided a private cache copy, never delete the original.
     try {if (file.exists) file.delete();} catch {}

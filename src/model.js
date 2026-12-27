@@ -1,96 +1,117 @@
-import * as ort from 'onnxruntime-web/wasm';
-import mjs from '../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
-import wasm from '../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
-import {RATE, WINDOW, selectWindows, parseGallery, projectEmbeddings, referenceFromProjections, rankProjected, rankRemembered, chooseMatch, decide} from './scoring.js';
-import {reciterKey} from './remembered.js';
+import {throwIfCancelled,waitForResource} from '../mobile/src/operation.js';
+import {RATE,EXCERPT_SECONDS} from '../mobile/src/audio-limits.js';
+import {ModelSetupError} from '../mobile/src/model-download.js';
+import {cachedModelFilesAvailable} from './model-cache.js';
+import {prepareAudioClip} from './audio-clip.js';
+import {WINDOW,selectWindows} from './scoring.js';
 
-const MODEL_ROOT = (import.meta.env.VITE_MODEL_ROOT || 'https://huggingface.co/KhadijaYahya/quraa-models/resolve/2a252388866d813acb7cc73e73f945caf62946d3').replace(/\/$/, '');
-const CACHE = 'qarifind-model-v1';
-ort.env.wasm.numThreads = 1;
-ort.env.wasm.wasmPaths = {mjs, wasm};
+let runtimePromise,prepared=false;
+const base=location.href;
 
-async function asset(name, progress) {
-  const url = new URL(MODEL_ROOT + '/' + name, location.href);
-  const cache = await globalThis.caches?.open(CACHE).catch(() => null);
-  const entry = await cache?.match(url).catch(() => null);
-  if (entry) return entry.arrayBuffer();
-  const response = await fetch(url, {credentials:'omit', referrerPolicy:'no-referrer'});
-  if (!response.ok) throw new Error('Could not download the model files. Check your connection and try again.');
-  let result;
-  if (progress && response.body) {
-    const total = Number(response.headers.get('content-length')) || 0;
-    const reader = response.body.getReader();
-    const chunks = [];
-    let received = 0;
-    while (true) {
-      const {done, value} = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      received += value.length;
-      progress(received,total);
-    }
-    result = new Uint8Array(received);
-    let offset = 0;
-    for (const chunk of chunks) { result.set(chunk,offset); offset += chunk.length; }
-    result = result.buffer;
-  } else result = await response.arrayBuffer();
-  await cache?.put(url, new Response(result)).catch(() => {});
+export async function modelFilesAvailable() {
+  return prepared || cachedModelFilesAvailable(base);
+}
+
+function workerRuntime() {
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(new URL('./recognition-worker.js',import.meta.url),{type:'module'});
+    let request,sequence=0,started=false;
+    worker.addEventListener('error',()=>{
+      worker.terminate();
+      const error=new Error('Recognition engine could not continue. Please try again.');
+      if (!started) reject(error);
+      else {
+        runtimePromise=undefined;prepared=false;
+        request?.fail(error);
+      }
+    });
+    worker.addEventListener('message',({data})=>{
+      if (data.type==='ready') {
+        started=true;
+        resolve({call(method,update,signal,samples,remembered,starts){
+          throwIfCancelled(signal);
+          if (request) throw new Error('Recognition is already in progress.');
+          return new Promise((resolveCall,rejectCall)=>{
+            const id=++sequence;
+            const cancel=()=>worker.postMessage({id,type:'cancel'});
+            const finish=()=>{
+              signal?.removeEventListener('abort',cancel);
+              request=undefined;
+            };
+            request={id,update,complete(value){finish();resolveCall(value);},fail(error){finish();rejectCall(error);}};
+            signal?.addEventListener('abort',cancel,{once:true});
+            try {
+              worker.postMessage({id,method,base,samples,remembered,starts},samples?[samples.buffer]:[]);
+              if (signal?.aborted) cancel();
+            } catch(error) {request.fail(error);}
+          });
+        }});
+        return;
+      }
+      if (data.id!==request?.id) return;
+      if (data.type==='progress') request.update(...data.args);
+      else if (data.type==='result') request.complete(data.value);
+      else if (data.type==='error') {
+        const error=data.name==='ModelSetupError'?new ModelSetupError(data.message):new Error(data.message);
+        error.name=data.name;
+        request.fail(error);
+      }
+    });
+  });
+}
+
+function runtime() {
+  // The main-thread fallback keeps older browsers and environments where
+  // worker creation is blocked functional, without loading ORT at startup.
+  runtimePromise ??= workerRuntime().catch(async()=>{
+    const module=await import('./recognition.js');
+    return {call:(method,update,signal,samples,remembered,starts)=>method==='prepare'
+      ? module.prepareModel(update,signal,base)
+      : module.identify(samples,update,remembered,signal,base,starts)};
+  }).catch(error=>{runtimePromise=undefined;throw error;});
+  return runtimePromise;
+}
+
+async function recognitionCall(method,update,signal,samples,remembered,starts) {
+  throwIfCancelled(signal);
+  const loading=runtime();
+  const engine=signal?await waitForResource(loading,signal,()=>{}):await loading;
+  throwIfCancelled(signal);
+  const result=await engine.call(method,update,signal,samples,remembered,starts);
+  throwIfCancelled(signal);
+  if (method==='prepare' || !result?.reason) prepared=true;
   return result;
 }
 
-let loaded;
-function load(update) {
-  loaded ??= Promise.all([
-    asset('gallery.json'), asset('gallery.bin'),
-    asset('ecapa.onnx', (got,total) => update('Downloading model', 'Only the first search needs the full download.', total ? got / total : null))
-  ]).then(async ([metadata, binary, model]) => {
-    update('Preparing the model', 'The voice comparison runs on your device.');
-    const gallery = parseGallery(JSON.parse(new TextDecoder().decode(metadata)), binary);
-    const session = await ort.InferenceSession.create(model, {executionProviders:['wasm']});
-    return {gallery,session};
-  }).catch(error => { loaded = undefined; throw error; });
-  return loaded;
+export function prepareModel(update=()=>{},signal) {
+  return recognitionCall('prepare',update,signal);
 }
 
-export async function decode(blob) {
-  if (blob.size > 25 * 1024 * 1024) throw new Error('Choose a shorter clip under 25 MB.');
-  const Ctx = window.AudioContext || window.webkitAudioContext;
+export async function identify(samples,update=()=>{},remembered=[],signal) {
+  throwIfCancelled(signal);
+  if (samples.length<WINDOW) return {reason:'Try a clip with at least 6 seconds of clear recitation.'};
+  const starts=selectWindows(samples);
+  if (!starts.length) return {reason:'The clip was too quiet. Try a clearer recording closer to the speaker.'};
+  return recognitionCall('identify',update,signal,samples,remembered,starts);
+}
+
+export async function decode(blob,signal,options) {
+  const clip=await prepareAudioClip(blob,signal,options);
+  throwIfCancelled(signal);
+  const Ctx=window.AudioContext || window.webkitAudioContext;
   if (!Ctx) throw new Error('This browser doesn’t support audio decoding.');
-  const ctx = new Ctx({sampleRate:RATE});
+  const ctx=new Ctx({sampleRate:RATE});
   try {
     let decoded;
-    try { decoded = await ctx.decodeAudioData(await blob.arrayBuffer()); }
-    catch { throw new Error('This browser couldn’t read that clip. Try MP3, WAV, or an audio recording from this browser.'); }
-    if (decoded.sampleRate !== RATE) throw new Error('Try a current version of Safari, Chrome, or Firefox.');
-    // Ignore the tail: a short representative excerpt is the only part we analyze.
-    const samples = new Float32Array(Math.min(decoded.length, RATE * 27));
-    for (let c = 0; c < decoded.numberOfChannels; c++) {
-      const channel = decoded.getChannelData(c);
-      for (let i = 0; i < samples.length; i++) samples[i] += channel[i] / decoded.numberOfChannels;
+    try {decoded=await ctx.decodeAudioData(await clip.arrayBuffer());}
+    catch {throw new Error('This browser couldn’t read the audio file. Try an MP3 or WAV clip.');}
+    throwIfCancelled(signal);
+    if (decoded.sampleRate!==RATE) throw new Error('Try a current version of Safari, Chrome, or Firefox.');
+    const samples=new Float32Array(Math.min(decoded.length,RATE*EXCERPT_SECONDS));
+    for (let c=0;c<decoded.numberOfChannels;c++) {
+      const channel=decoded.getChannelData(c);
+      for (let i=0;i<samples.length;i++) samples[i]+=channel[i]/decoded.numberOfChannels;
     }
     return samples;
-  } finally { await ctx.close().catch(() => {}); }
-}
-
-export async function identify(samples, update, remembered = []) {
-  if (samples.length < WINDOW) return {reason:'Choose a clip with at least six seconds of recitation.'};
-  const starts = selectWindows(samples);
-  if (!starts.length) return {reason:'The clip was too quiet. Try a clearer recording closer to the speaker.'};
-  update('Loading the model','This may take a moment on the first search.');
-  const {gallery,session} = await load(update);
-  const vectors = [];
-  for (const [index,start] of starts.entries()) {
-    update('Comparing voices', `Analyzing window ${index + 1} of ${starts.length}.`, index / starts.length);
-    const wav = new ort.Tensor('float32', samples.slice(start,start + WINDOW), [1,WINDOW]);
-    const output = await session.run({wav});
-    vectors.push(output.emb.data.slice());
-    output.emb.dispose();
-    wav.dispose();
-  }
-  const projected = projectEmbeddings(gallery, vectors);
-  const minScore = Number.isFinite(gallery.meta.threshold) ? gallery.meta.threshold : undefined;
-  const galleryResult = decide(rankProjected(gallery, projected), {minScore});
-  const result = chooseMatch(galleryResult, rankRemembered(remembered, projected),
-    (a,b) => reciterKey(a) === reciterKey(b), Math.max(0.60, minScore ?? 0));
-  return {...result, voiceReference: referenceFromProjections(projected)};
+  } finally {await ctx.close().catch(()=>{});}
 }

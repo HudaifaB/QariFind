@@ -3,45 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f1e7">
+  <meta name="theme-color" content="#f4f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14221c" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-title" content="QariFind">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon.png">
   <meta name="description" content="Find the voice behind a Qur’an recitation. Listen or choose a clip.">
   <title>QariFind | Find the voice</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bce3aa'/%3E%3Cpath d='M8 13v6m4-11v16m4-19v22m4-19v16m4-11v6' stroke='%23101c19' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="./icon.png" type="image/png">
   <script type="module" src="/src/app.js"></script>
 </head>
 <body>
   <div class="shell">
     <header>
-      <a class="brand" href="./" aria-label="QariFind home"><span class="brand-icon" aria-hidden="true">◈</span> QariFind</a>
-      <span class="badge"><span aria-hidden="true"></span> On-device audio</span>
+      <a class="brand" href="./" aria-label="QariFind home"><span class="brand-icon"><img src="./mobile/assets/adaptive.png" alt="" width="36" height="36"></span> QariFind</a>
+      <span class="badge"><span aria-hidden="true"></span> No audio uploads</span>
     </header>
     <main>
-      <div class="opening"><p class="eyebrow">QUR’AN RECITER IDENTIFICATION</p>
-      <h1>Find the <em>voice.</em></h1>
-      <p class="intro">Heard a Qur’an recitation you’d like to find again? Play a clear excerpt and see who’s reciting.</p></div>
+      <section id="operation-notice" hidden><p id="operation-message" role="status"></p><button type="button" id="retry-model" hidden>Retry download</button></section>
+      <div class="opening"><h1>Find the <em>voice.</em></h1>
+      <p class="opening-label">Qur’an reciter identification</p>
+      <p class="intro">Heard a Qur’an recitation you’d like to find again? Play a clear excerpt and see who’s reciting.</p>
+      <section id="model-setup" class="model-setup" aria-labelledby="model-setup-title" hidden>
+        <h2 id="model-setup-title">Prepare the voice model</h2>
+        <p id="model-setup-note" role="status">About 85 MB. Download over Wi-Fi now, or start a search and download before comparing voices. Saved model files are reused while cached.</p>
+        <button id="download-model" type="button" aria-describedby="model-setup-note">Download model</button>
+      </section></div>
       <section class="listen" aria-label="Identify a reciter">
-        <div class="listening-label"><span aria-hidden="true">✳</span> Listening room</div>
+        <div class="listening-label"><span aria-hidden="true"></span> Listening room</div>
         <div class="dial">
           <button id="record" type="button" aria-label="Start listening">
-            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M5 21v6m7-12v18m8-25v32m8-37v42m8-30v18m7-12v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M6 20v8 M12 16v16 M18 12v24 M24 7v34 M30 12v24 M36 16v16 M42 20v8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
           </button>
         </div>
         <div class="state" role="status" aria-live="polite">
-          <p id="status">Tap to listen</p>
-          <p id="detail">Play a clear clip from another device or speaker.</p>
+          <p id="status" tabindex="-1">Tap to listen</p>
+          <p id="detail">Play a clear, solo recitation near your microphone.</p>
         </div>
         <progress id="progress" hidden aria-label="Analysis progress"></progress>
-        <label class="file"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.webm"><span><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg> Choose an audio clip</span></label>
+        <p id="download-progress" hidden></p>
+        <button type="button" id="cancel-operation" hidden>Cancel search</button>
+        <label class="file"><input type="file" id="file" accept="audio/*,video/mp4,.m4a,.webm" aria-describedby="file-requirements"><span><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg> Choose an audio clip</span></label>
+        <p id="file-requirements" class="file-requirements">Try MP3 or WAV. 6 seconds to 5 minutes, up to 25 MB. We analyze up to the first 27 seconds.</p>
       </section>
       <section id="results" hidden tabindex="-1" aria-labelledby="result-title">
-        <p class="eyebrow" id="result-label"></p>
-        <h2 id="result-title"></h2>
-        <p id="result-ar" dir="rtl" lang="ar"></p>
-        <p id="result-note"></p>
+        <div class="result-feature">
+          <div class="result-identity">
+            <div class="result-name">
+              <h1 id="result-title" dir="auto"></h1>
+              <p id="result-ar" dir="rtl" lang="ar"></p>
+              <p id="result-label"></p>
+            </div>
+            <div id="portrait-slot" hidden></div>
+          </div>
+          <p id="result-note"></p>
+          <div id="portrait-credit" hidden><p>Photo: <bdi id="portrait-author"></bdi> · <span id="portrait-license-name"></span> (resized, cropped for display)</p><div class="credit-links"><a id="portrait-source" target="_blank" rel="noopener noreferrer">Photo source</a><a id="portrait-license" target="_blank" rel="noopener noreferrer">License</a></div></div>
+          <div class="result-actions">
+            <button type="button" id="copy-name" class="result-primary" hidden>Copy name</button>
+            <button type="button" id="listen-again">Listen again</button>
+          </div>
+          <p id="copy-status" role="status"></p>
+          <button type="button" id="result-file" class="result-file" aria-describedby="result-file-requirements">Choose an audio clip</button>
+          <p id="result-file-requirements" class="file-requirements">Try MP3 or WAV. 6 seconds to 5 minutes, up to 25 MB. We analyze up to the first 27 seconds.</p>
+        </div>
         <div id="match-feedback" hidden>
           <p id="feedback-question">Was this the right reciter?</p>
           <div id="feedback-actions" class="feedback-actions" role="group" aria-labelledby="feedback-question">
@@ -50,28 +75,34 @@
           </div>
           <form id="reciter-correction" hidden>
             <div id="correction-name">
-              <label for="actual-reciter">Who was it?</label>
-              <div class="correction-actions">
-                <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
-                <button type="submit" id="save-name">Save name</button>
+              <label for="actual-reciter">Reciter’s name (if known)</label>
+              <input id="actual-reciter" name="actual-reciter" type="text" dir="auto" maxlength="120" required autocomplete="off" placeholder="Enter the reciter’s name">
+            </div>
+            <div class="save-options">
+              <div id="save-name-choice" class="save-choice">
+                <p id="save-name-note">Saves the name as feedback in this browser. It does not affect future matches.</p>
+                <button type="submit" id="save-name" aria-describedby="save-name-note">Save name only</button>
+              </div>
+              <div id="enrollment" class="save-choice" hidden>
+                <p id="enrollment-note">Only the name and a voiceprint (a digital summary of the voice) are saved for future searches in this browser. Use public recitations only when you know the reciter’s name.</p>
+                <button id="remember-reciter" type="submit" aria-describedby="enrollment-note">Remember this reciter</button>
               </div>
             </div>
-            <div id="enrollment" hidden>
-              <p id="enrollment-note">For public recitations only. This saves a voiceprint in this browser, not the recording.</p>
-              <button id="remember-reciter" type="submit" aria-describedby="enrollment-note">Remember this reciter</button>
-            </div>
+            <p id="enrollment-unavailable" class="secondary-note" hidden>To remember a reciter for future matches, try another clear clip containing at least 6 seconds of recitation.</p>
           </form>
           <p id="feedback-status" role="status"></p>
         </div>
       </section>
       <details id="remembered-reciters">
         <summary>Remembered reciters <span id="remembered-count"></span></summary>
-        <p id="remembered-empty">No reciters remembered on this device.</p>
+        <p id="remembered-storage-issue" class="secondary-note" role="status" hidden></p>
+        <p id="remembered-empty">No remembered reciters yet. After a search, you can save a known public reciter’s voiceprint for future searches.</p>
+        <p id="remembered-storage" class="secondary-note">Saved voiceprints stay in this browser. Forget removes all saved voiceprints for a reciter. Clearing this site’s data also removes them.</p>
         <ul id="remembered-list"></ul>
         <p id="remembered-status" role="status"></p>
       </details>
     </main>
-    <footer><p>Your recording stays in this browser. The first search downloads the model (about 85 MB).</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></footer>
+    <footer><p>QariFind analyzes audio in this browser without uploading or keeping recordings. The voice model needs an initial download of about 85 MB. An internet connection may be needed to reopen the browser app.</p><a href="https://huggingface.co/KhadijaYahya/quraa-models" target="_blank" rel="noopener">Model credits <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></a></footer>
   </div>
 </body>
 </html>

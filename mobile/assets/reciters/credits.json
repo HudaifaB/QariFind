@@ -1,0 +1,30 @@
+{
+  "ea_alafasy": {
+    "file": "mishary-alafasy.jpg",
+    "author": "Mishary Rashid Alafasy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Mishary_Rashid_Alafasy_portrait_brown_background.jpg"
+  },
+  "mp3q_102": {
+    "file": "maher-al-mueaqly.jpg",
+    "author": "الشيخ هيثم الدخين",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.jpg"
+  },
+  "mp3q_30": {
+    "file": "saad-al-ghamdi.jpg",
+    "author": "الشيخ هيثم الدخين",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Saad_al_Ghamdi.jpg"
+  },
+  "mp3q_54": {
+    "file": "abdulrahman-al-sudais.jpg",
+    "author": "Prime Minister’s Office, India",
+    "license": "GODL-India",
+    "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+    "source": "https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg"
+  }
+}

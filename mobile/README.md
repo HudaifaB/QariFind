@@ -46,9 +46,9 @@ npx eas-cli@latest login
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-The preview profile creates a signed, standalone APK through Expo's internal distribution service. Share the installation URL after the build succeeds. Testers may need to allow app installation from the browser they use to download the APK. They can run the app without Metro, but the first analysis needs internet access to download the model.
+The preview profile creates a signed, standalone APK through Expo's internal distribution service. Share the installation URL after the build succeeds. Testers may need to allow app installation from the browser they use to download the APK. They can run the app without Metro. The initial model download needs internet access and can be started before searching.
 
-`npm ci` applies Android compatibility fixes for Audio API 1.0.2's legacy architecture spec (missing `getSystemVolume`) and ONNX Runtime React Native 1.24.3's packaging (duplicate `libreactnative.so`).
+`npm ci` applies the shared bounded audio excerpt decoder patch and Android compatibility fixes for Audio API 1.0.2's legacy architecture spec (missing `getSystemVolume`) and ONNX Runtime React Native 1.24.3's packaging (duplicate `libreactnative.so`).
 
 ## Checks and device testing
 
@@ -60,6 +60,6 @@ The preview profile creates a signed, standalone APK through Expo's internal dis
 
 Correct/Incorrect and Save name only are local feedback. **Remember this reciter** stores a name plus voiceprint (not a recording), with up to three reference samples per name. **Save another sample** adds a reference without reporting a correct result as incorrect. Browser and mobile storage are separate. Forget removes saved samples. No account, backend or audio upload is used. Microphone audio stays in memory; file picker copies to temporary local storage and removes the copy after analysis. OS backups may include saved app data.
 
-The first analysis downloads about 85 MB of pinned model assets; future analysis can run offline while they remain cached. Audio files must be under 25 MB, six seconds to five minutes; the first 27 seconds are analyzed. Similarity scores are not calibrated probabilities. Saved voiceprints may not generalize to other recordings.
+Choose **Download model** before the first search to prepare about 85 MB of pinned model assets, or start a search and finish the download before voice comparison. Future analysis can run offline while the model files remain cached. Audio files must be no larger than 25 MB and last six seconds to five minutes. Up to the first 27 seconds are analyzed. A rebuilt native app decodes only that excerpt using the pinned Audio API patch; older development builds keep the five-minute duration-bounded decoder until rebuilt. Similarity scores are not calibrated probabilities. Saved voiceprints may not generalize to other recordings.
 
 Model credits: [Khadija Yahya's Quraa models](https://huggingface.co/KhadijaYahya/quraa-models) (Apache-2.0; pinned commit `2a252388866d813acb7cc73e73f945caf62946d3`), based on SpeechBrain ECAPA-TDNN. See the [root README](../README.md) for upstream credits and evaluation plan. No model files or recitation recordings are committed.
